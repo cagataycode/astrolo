@@ -1,0 +1,12 @@
+# Xcode
+.DS_Store
+build/
+*.xcuserstate
+*.xcuserdatad
+
+# Swift Package Manager
+.swiftpm/
+
+# Environment files
+.env
+*.env
