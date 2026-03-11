@@ -3,6 +3,7 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for Black & White Design
 //
 
 import SwiftUI
@@ -11,17 +12,17 @@ import SwiftData
 struct SettingsView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var users: [User]
-    
+
     @State private var showDeleteConfirmation = false
-    
+
     var currentUser: User? {
         users.first
     }
-    
+
     var body: some View {
         ZStack {
             LiquidGlassBackground()
-            
+
             ScrollView {
                 VStack(spacing: 16) {
                     // Profile section
@@ -41,18 +42,18 @@ struct SettingsView: View {
         .navigationBarTitleDisplayMode(.large)
         .navigationBarHidden(true)
     }
-    
+
     // MARK: - Profile Section
     private var profileSection: some View {
         LiquidGlassCard {
             VStack(spacing: 12) {
-                // Energy orb with glow
+                // Energy orb with glow - monochrome
                 ZStack {
                     Circle()
                         .fill(
                             RadialGradient(
                                 colors: [
-                                    AppColors.liquidGold.opacity(0.3),
+                                    Color.white.opacity(0.15),
                                     Color.clear
                                 ],
                                 center: .center,
@@ -70,7 +71,7 @@ struct SettingsView: View {
                     .fontWeight(.bold)
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [.white, .white.opacity(0.9)],
+                            colors: [.white, .white.opacity(0.95)],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -81,14 +82,15 @@ struct SettingsView: View {
                         HStack(spacing: 4) {
                             Image(systemName: "mappin.and.ellipse")
                                 .font(.system(size: 12))
+                                .foregroundColor(AppColors.lightGray)
                             Text(birthData.city)
                                 .font(.subheadline)
-                                .foregroundColor(AppColors.liquidBlue)
+                                .foregroundColor(AppColors.lightGray)
                         }
-                        
+
                         Text(birthData.date.formatted(date: .abbreviated, time: .omitted))
                             .font(.caption)
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(AppColors.tertiaryText)
                     }
                 }
             }
@@ -96,7 +98,7 @@ struct SettingsView: View {
             .padding(.vertical, 24)
         }
     }
-    
+
     // MARK: - Settings Section
     private var settingsSection: some View {
         VStack(spacing: 16) {
@@ -107,7 +109,7 @@ struct SettingsView: View {
                 Spacer()
             }
             .padding(.horizontal, 4)
-            
+
             // Preferred Ekol
             if let settings = currentUser?.settings {
                 Button {
@@ -119,11 +121,11 @@ struct SettingsView: View {
                         icon: "globe",
                         title: "Preferred Ekol",
                         subtitle: settings.preferredEkol,
-                        iconColor: AppColors.liquidBlue
+                        iconColor: .white
                     )
                 }
             }
-            
+
             // Notifications
             if let settings = currentUser?.settings {
                 Toggle(isOn: Binding(
@@ -137,13 +139,13 @@ struct SettingsView: View {
                         icon: "bell.fill",
                         title: "Notifications",
                         subtitle: settings.notificationsEnabled ? "On" : "Off",
-                        iconColor: AppColors.liquidPink,
+                        iconColor: AppColors.lightGray,
                         showChevron: false
                     )
                 }
-                .tint(AppColors.liquidPurple)
+                .tint(.white)
             }
-            
+
             // Auto Refresh Cache
             if let settings = currentUser?.settings {
                 Toggle(isOn: Binding(
@@ -157,13 +159,13 @@ struct SettingsView: View {
                         icon: "arrow.clockwise",
                         title: "Auto Refresh",
                         subtitle: settings.autoRefreshCache ? "On" : "Off",
-                        iconColor: AppColors.liquidBlue,
+                        iconColor: AppColors.mediumGray,
                         showChevron: false
                     )
                 }
-                .tint(AppColors.liquidPurple)
+                .tint(.white)
             }
-            
+
             // Clear cache
             Button {
                 Task { @MainActor in
@@ -174,12 +176,12 @@ struct SettingsView: View {
                     icon: "trash.fill",
                     title: "Clear Cache",
                     subtitle: "Clear expired cache",
-                    iconColor: .orange
+                    iconColor: AppColors.warning
                 )
             }
         }
     }
-    
+
     // MARK: - App Info Section
     private var appInfoSection: some View {
         LiquidGlassCard {
@@ -190,21 +192,21 @@ struct SettingsView: View {
                         .foregroundColor(.white)
                     Spacer()
                 }
-                
+
                 Divider()
-                    .background(.white.opacity(0.1))
-                
+                    .background(Color.white.opacity(0.1))
+
                 HStack {
                     Text("Version")
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(AppColors.tertiaryText)
                     Spacer()
                     Text("1.0.0")
                         .foregroundColor(.white)
                 }
-                
+
                 HStack {
                     Text("Build")
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(AppColors.tertiaryText)
                     Spacer()
                     Text("2026.03.10")
                         .foregroundColor(.white)
@@ -221,37 +223,37 @@ struct EnhancedSettingsRow: View {
     let subtitle: String
     let iconColor: Color
     var showChevron: Bool = true
-    
+
     @State private var isPressed = false
-    
+
     var body: some View {
         HStack(spacing: 14) {
-            // Icon with glow
+            // Icon with glow - monochrome
             ZStack {
                 Circle()
                     .fill(iconColor.opacity(0.15))
                     .frame(width: 38, height: 38)
-                
+
                 Image(systemName: icon)
                     .font(.system(size: 18, weight: .semibold))
                     .foregroundColor(iconColor)
             }
-            
+
             VStack(alignment: .leading, spacing: 4) {
                 Text(title)
                     .font(.system(size: 16, weight: .medium))
                     .foregroundColor(.white)
                 Text(subtitle)
                     .font(.caption)
-                    .foregroundColor(.white.opacity(0.5))
+                    .foregroundColor(AppColors.quaternaryText)
             }
-            
+
             Spacer()
-            
+
             if showChevron {
                 Image(systemName: "chevron.right")
                     .font(.system(size: 14, weight: .semibold))
-                    .foregroundColor(.white.opacity(0.3))
+                    .foregroundColor(AppColors.quaternaryText)
             }
         }
         .padding(14)
@@ -259,9 +261,9 @@ struct EnhancedSettingsRow: View {
             ZStack {
                 RoundedRectangle(cornerRadius: 16)
                     .fill(.ultraThinMaterial)
-                
-                LiquidGradient()
-                    .opacity(0.03)
+
+                MonochromeGradient()
+                    .opacity(0.02)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
             }
         )
@@ -279,7 +281,7 @@ struct EnhancedSettingsRow: View {
                     lineWidth: 1
                 )
         )
-        .shadow(color: Color.black.opacity(0.04), radius: 8, x: 0, y: 4)
+        .shadow(color: Color.black.opacity(0.06), radius: 8, x: 0, y: 4)
         .scaleEffect(isPressed ? 0.98 : 1.0)
         .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isPressed)
         .onLongPressGesture(minimumDuration: 0) {

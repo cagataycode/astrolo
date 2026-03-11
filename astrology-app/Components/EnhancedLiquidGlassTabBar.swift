@@ -3,6 +3,7 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for Black & White Design
 //
 
 import SwiftUI
@@ -24,41 +25,44 @@ struct EnhancedLiquidGlassTabBar: View {
                 }
             }
         }
-        
-        .background(
-            ZStack {
-                // Base glass capsule
-                Capsule()
-                    .fill(.ultraThinMaterial)
-                
-                // Animated gradient overlay
-                LiquidGradient()
-                    .opacity(0.06)
-                    .clipShape(Capsule())
-                
-                // Border with gradient
-                Capsule()
-                    .stroke(
-                        LinearGradient(
-                            colors: [
-                                Color.white.opacity(0.2),
-                                Color.white.opacity(0.15)
-                            ],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 0.5
-                    )
-            }
-        )
+        .ifIOS26 { view in
+            view.glassEffect(.regular, in: Capsule())
+        } fallback: { view in
+            view.background(
+                ZStack {
+                    // Base glass capsule
+                    Capsule()
+                        .fill(.ultraThinMaterial)
+                    
+                    // Animated gradient overlay - monochrome
+                    MonochromeGradient()
+                        .opacity(0.02)
+                        .clipShape(Capsule())
+                    
+                    // Border with gradient - monochrome
+                    Capsule()
+                        .stroke(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.1),
+                                    Color.white.opacity(0.04)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            ),
+                            lineWidth: 0.5
+                        )
+                }
+            )
+        }
         .shadow(
-            color: Color.black.opacity(0.2),
+            color: Color.black.opacity(0.15),
             radius: 20,
             x: 0,
             y: 10
         )
         .shadow(
-            color: Color.black.opacity(0.1),
+            color: Color.black.opacity(0.08),
             radius: 35,
             x: 0,
             y: 15
@@ -79,14 +83,14 @@ struct EnhancedTabBarButton: View {
             VStack {
                 // Icon container with glow
                 ZStack {
-                    // Glow background for selected
+                    // Glow background for selected - monochrome
                     if isSelected {
                         Circle()
                             .fill(
                                 RadialGradient(
                                     colors: [
-                                        AppColors.liquidPurple.opacity(0.4),
-                                        AppColors.liquidPurple.opacity(0)
+                                        Color.white.opacity(0.25),
+                                        Color.white.opacity(0)
                                     ],
                                     center: .center,
                                     startRadius: 0,
@@ -103,8 +107,8 @@ struct EnhancedTabBarButton: View {
                             .fill(
                                 LinearGradient(
                                     colors: [
-                                        AppColors.liquidPurple,
-                                        AppColors.liquidBlue
+                                        Color.white.opacity(0.95),
+                                        Color.white.opacity(0.85)
                                     ],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
@@ -112,7 +116,7 @@ struct EnhancedTabBarButton: View {
                             )
                             .frame(width: 40, height: 40)
                             .shadow(
-                                color: AppColors.liquidPurple.opacity(0.5),
+                                color: Color.white.opacity(0.3),
                                 radius: 8,
                                 x: 0,
                                 y: 4
@@ -127,7 +131,7 @@ struct EnhancedTabBarButton: View {
                     // Icon
                     Image(systemName: tab.icon)
                         .font(.system(size: 17, weight: isSelected ? .semibold : .regular))
-                        .foregroundColor(isSelected ? .white : .white.opacity(0.5))
+                        .foregroundColor(isSelected ? .black : AppColors.quaternaryText)
                         .scaleEffect(isSelected ? 1.0 : 0.9)
                         .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
                 }
@@ -136,7 +140,7 @@ struct EnhancedTabBarButton: View {
                 // Label
                 Text(tab.rawValue)
                     .font(.system(size: 10, weight: isSelected ? .semibold : .regular))
-                    .foregroundColor(isSelected ? .white : .white.opacity(0.5))
+                    .foregroundColor(isSelected ? .white : AppColors.quaternaryText)
                     .offset(y: isSelected ? 0 : 2)
                     .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
             }
@@ -170,17 +174,21 @@ struct CompactLiquidGlassTabBar: View {
         }
         .padding(.horizontal, 20)
         .padding(.vertical, 12)
-        .background(
-            RoundedRectangle(cornerRadius: 20)
-                .fill(.ultraThinMaterial)
-        )
+        .ifIOS26 { view in
+            view.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 20))
+        } fallback: { view in
+            view.background(
+                RoundedRectangle(cornerRadius: 20)
+                    .fill(.ultraThinMaterial)
+            )
+        }
         .overlay(
             RoundedRectangle(cornerRadius: 20)
                 .stroke(
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.15),
-                            Color.white.opacity(0.05)
+                            Color.white.opacity(0.08),
+                            Color.white.opacity(0.03)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -188,7 +196,7 @@ struct CompactLiquidGlassTabBar: View {
                     lineWidth: 0.5
                 )
         )
-        .shadow(color: Color.black.opacity(0.15), radius: 15, x: 0, y: 8)
+        .shadow(color: Color.black.opacity(0.1), radius: 15, x: 0, y: 8)
         .padding(.horizontal, 40)
     }
 }
@@ -203,7 +211,7 @@ struct CompactTabBarButton: View {
             HStack {
                 Image(systemName: tab.icon)
                     .font(.system(size: 16, weight: isSelected ? .semibold : .regular))
-                    .foregroundColor(isSelected ? AppColors.liquidPurple : .white.opacity(0.5))
+                    .foregroundColor(isSelected ? .black : AppColors.quaternaryText)
                 
                 if isSelected {
                     Text(tab.rawValue)
@@ -221,14 +229,14 @@ struct CompactTabBarButton: View {
                             .fill(
                                 LinearGradient(
                                     colors: [
-                                        AppColors.liquidPurple,
-                                        AppColors.liquidBlue
+                                        Color.white.opacity(0.95),
+                                        Color.white.opacity(0.85)
                                     ],
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 )
                             )
-                            .shadow(color: AppColors.liquidPurple.opacity(0.3), radius: 8, x: 0, y: 4)
+                            .shadow(color: Color.white.opacity(0.2), radius: 8, x: 0, y: 4)
                             .transition(.scale.combined(with: .opacity))
                     }
                 }
@@ -240,7 +248,7 @@ struct CompactTabBarButton: View {
 
 #Preview {
     ZStack {
-        AppColors.darkBackground.ignoresSafeArea()
+        AppColors.backgroundBlack.ignoresSafeArea()
         VStack {
             Spacer()
             EnhancedLiquidGlassTabBar(selectedTab: Binding.constant(TabItem.home))
@@ -250,7 +258,7 @@ struct CompactTabBarButton: View {
 
 #Preview("Compact") {
     ZStack {
-        AppColors.darkBackground.ignoresSafeArea()
+        AppColors.backgroundBlack.ignoresSafeArea()
         VStack {
             Spacer()
             CompactLiquidGlassTabBar(selectedTab: Binding.constant(TabItem.chart))

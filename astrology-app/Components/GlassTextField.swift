@@ -3,6 +3,7 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for Black & White Design
 //
 
 import SwiftUI
@@ -14,17 +15,17 @@ struct GlassTextField: View {
     var keyboardType: UIKeyboardType = .default
     var isSecure: Bool = false
     var icon: String?
-    
+
     @FocusState private var isFocused: Bool
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            // Title
+            // Title - monochrome
             Text(title)
                 .font(.caption)
-                .foregroundColor(AppColors.liquidPurple)
+                .foregroundColor(.white)
                 .fontWeight(.medium)
-            
+
             // Text field container
             ZStack {
                 // Background
@@ -36,16 +37,16 @@ struct GlassTextField: View {
                                 isFocused
                                     ? LinearGradient(
                                         colors: [
-                                            AppColors.liquidPurple.opacity(0.5),
-                                            AppColors.liquidBlue.opacity(0.5)
+                                            Color.white.opacity(0.4),
+                                            Color.white.opacity(0.2)
                                         ],
                                         startPoint: .leading,
                                         endPoint: .trailing
                                     )
                                     : LinearGradient(
                                         colors: [
-                                            Color.white.opacity(0.1),
-                                            Color.white.opacity(0.05)
+                                            Color.white.opacity(0.08),
+                                            Color.white.opacity(0.04)
                                         ],
                                         startPoint: .leading,
                                         endPoint: .trailing
@@ -53,15 +54,15 @@ struct GlassTextField: View {
                                 lineWidth: isFocused ? 1.5 : 1
                             )
                     )
-                
+
                 // Content
                 HStack(spacing: 12) {
                     if let icon = icon {
                         Image(systemName: icon)
                             .font(.system(size: 16))
-                            .foregroundColor(isFocused ? AppColors.liquidPurple : .white.opacity(0.4))
+                            .foregroundColor(isFocused ? .white : AppColors.quaternaryText)
                     }
-                    
+
                     if isSecure {
                         SecureField(placeholder, text: $text)
                             .textFieldStyle(PlainTextFieldStyle())
@@ -73,14 +74,14 @@ struct GlassTextField: View {
                             .foregroundColor(.white)
                             .font(.system(size: 16))
                     }
-                    
+
                     if !text.isEmpty && !isSecure {
                         Button(action: {
                             text = ""
                         }) {
                             Image(systemName: "xmark.circle.fill")
                                 .font(.system(size: 16))
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(AppColors.quaternaryText)
                         }
                     }
                 }
@@ -88,7 +89,7 @@ struct GlassTextField: View {
                 .padding(.vertical, 14)
             }
             .shadow(
-                color: isFocused ? AppColors.liquidPurple.opacity(0.2) : Color.black.opacity(0.05),
+                color: isFocused ? Color.white.opacity(0.1) : Color.black.opacity(0.05),
                 radius: isFocused ? 8 : 4,
                 x: 0,
                 y: isFocused ? 4 : 2
@@ -103,33 +104,33 @@ struct GlassPicker<T: Hashable & CaseIterable>: View where T.AllCases: RandomAcc
     let title: String
     @Binding var selection: T
     let display: (T) -> String
-    
+
     init(_ title: String, selection: Binding<T>, display: @escaping (T) -> String) {
         self.title = title
         self._selection = selection
         self.display = display
     }
-    
+
     @FocusState private var isFocused: Bool
-    
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             Text(title)
                 .font(.caption)
-                .foregroundColor(AppColors.liquidPurple)
+                .foregroundColor(.white)
                 .fontWeight(.medium)
-            
+
             ZStack {
                 RoundedRectangle(cornerRadius: 12)
                     .fill(.ultraThinMaterial)
                     .overlay(
                         RoundedRectangle(cornerRadius: 12)
                             .stroke(
-                                Color.white.opacity(0.1),
+                                Color.white.opacity(0.08),
                                 lineWidth: 1
                             )
                     )
-                
+
                 Picker("", selection: $selection) {
                     ForEach(Array(T.allCases), id: \.self) { item in
                         Text(display(item))
@@ -138,7 +139,7 @@ struct GlassPicker<T: Hashable & CaseIterable>: View where T.AllCases: RandomAcc
                 }
                 .pickerStyle(.menu)
                 .colorScheme(.dark)
-                .tint(AppColors.liquidPurple)
+                .tint(.white)
                 .padding(.horizontal, 16)
                 .padding(.vertical, 14)
             }
@@ -151,7 +152,7 @@ struct GlassPicker<T: Hashable & CaseIterable>: View where T.AllCases: RandomAcc
 struct GlassSegmentedControl<T: Hashable>: View {
     let options: [(T, String)]
     @Binding var selection: T
-    
+
     var body: some View {
         HStack(spacing: 4) {
             ForEach(options, id: \.0) { option in
@@ -172,7 +173,7 @@ struct GlassSegmentedControl<T: Hashable>: View {
         )
         .overlay(
             RoundedRectangle(cornerRadius: 12)
-                .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                .stroke(Color.white.opacity(0.08), lineWidth: 1)
         )
     }
 }
@@ -181,12 +182,12 @@ struct SegmentButton: View {
     let title: String
     let isSelected: Bool
     let action: () -> Void
-    
+
     var body: some View {
         Button(action: action) {
             Text(title)
                 .font(.system(size: 14, weight: isSelected ? .semibold : .regular))
-                .foregroundColor(isSelected ? .white : .white.opacity(0.6))
+                .foregroundColor(isSelected ? .black : .white.opacity(0.6))
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 10)
                 .background(
@@ -196,14 +197,14 @@ struct SegmentButton: View {
                                 .fill(
                                     LinearGradient(
                                         colors: [
-                                            AppColors.liquidPurple,
-                                            AppColors.liquidBlue
+                                            Color.white.opacity(0.95),
+                                            Color.white.opacity(0.85)
                                         ],
                                         startPoint: .leading,
                                         endPoint: .trailing
                                     )
                                 )
-                                .shadow(color: AppColors.liquidPurple.opacity(0.3), radius: 8, x: 0, y: 4)
+                                .shadow(color: Color.white.opacity(0.2), radius: 8, x: 0, y: 4)
                         }
                     }
                 )
@@ -220,7 +221,7 @@ enum FrequencyOption: String, CaseIterable {
 
 #Preview {
     ZStack {
-        AppColors.darkBackground.ignoresSafeArea()
+        AppColors.backgroundBlack.ignoresSafeArea()
 
         VStack(spacing: 24) {
             GlassTextField(

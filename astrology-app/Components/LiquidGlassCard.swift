@@ -3,70 +3,62 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for iOS 26 Liquid Glass + Black & White Design
 //
 
 import SwiftUI
 
+// iOS 26 Liquid Glass Card
 struct LiquidGlassCard<Content: View>: View {
     let content: Content
     var cornerRadius: CGFloat = 20
-    var blurAmount: CGFloat = 30
     var borderColor: Color = .white
-    var borderOpacity: Double = 0.15
-    var shadowOpacity: Double = 0.15
+    var borderOpacity: Double = 0.08
+    var shadowOpacity: Double = 0.1
     var shadowRadius: CGFloat = 20
-    
+
     @State private var isPressed = false
-    
+
     init(
         cornerRadius: CGFloat = 20,
-        blurAmount: CGFloat = 30,
         borderColor: Color = .white,
-        borderOpacity: Double = 0.15,
-        shadowOpacity: Double = 0.15,
+        borderOpacity: Double = 0.08,
+        shadowOpacity: Double = 0.1,
         shadowRadius: CGFloat = 20,
         @ViewBuilder content: () -> Content
     ) {
         self.content = content()
         self.cornerRadius = cornerRadius
-        self.blurAmount = blurAmount
         self.borderColor = borderColor
         self.borderOpacity = borderOpacity
         self.shadowOpacity = shadowOpacity
         self.shadowRadius = shadowRadius
     }
-    
+
     var body: some View {
         content
             .padding(20)
-            .background(
-                ZStack {
-                    // Base glass material
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(.ultraThinMaterial)
-                    
-                    // Animated liquid gradient overlay
-                    LiquidGradient()
-                        .opacity(0.08)
-                        .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
-                    
-                    // Highlight gradient (top-left)
-                    RoundedRectangle(cornerRadius: cornerRadius)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    Color.white.opacity(0.15),
-                                    Color.white.opacity(0.05),
-                                    Color.clear
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-            )
+            .ifIOS26 { view in
+                // iOS 26: Native Liquid Glass
+                view.glassEffect(.regular, in: RoundedRectangle(cornerRadius: cornerRadius))
+            } fallback: { view in
+                // Fallback for older iOS
+                view.background(
+                    ZStack {
+                        RoundedRectangle(cornerRadius: cornerRadius)
+                            .fill(.ultraThinMaterial)
+                        
+                        MonochromeGradient()
+                            .opacity(0.03)
+                            .clipShape(RoundedRectangle(cornerRadius: cornerRadius))
+                        
+                        RoundedRectangle(cornerRadius: cornerRadius)
+                            .fill(LinearGradient.monochromeFade)
+                    }
+                )
+            }
             .overlay(
-                // Subtle border with inner glow
+                // Subtle border
                 RoundedRectangle(cornerRadius: cornerRadius)
                     .stroke(
                         LinearGradient(
@@ -87,7 +79,7 @@ struct LiquidGlassCard<Content: View>: View {
                     .stroke(
                         LinearGradient(
                             colors: [
-                                Color.white.opacity(0.3),
+                                Color.white.opacity(0.12),
                                 Color.clear
                             ],
                             startPoint: .topLeading,
@@ -96,19 +88,13 @@ struct LiquidGlassCard<Content: View>: View {
                         lineWidth: 1
                     )
                     .padding(1)
-                    .opacity(0.5)
+                    .opacity(0.4)
             )
             .shadow(
                 color: borderColor.opacity(shadowOpacity),
                 radius: shadowRadius,
                 x: 0,
-                y: 10
-            )
-            .shadow(
-                color: borderColor.opacity(shadowOpacity * 0.5),
-                radius: shadowRadius * 2,
-                x: 0,
-                y: 20
+                y: 6
             )
             .scaleEffect(isPressed ? 0.98 : 1.0)
             .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isPressed)
@@ -125,94 +111,79 @@ struct LiquidGlassCard<Content: View>: View {
     }
 }
 
-// MARK: - Liquid Gradient Animation
-struct LiquidGradient: View {
-    @State private var animateGradient = false
-    
-    var body: some View {
-        LinearGradient(
-            colors: [
-                AppColors.liquidPurple,
-                AppColors.liquidBlue,
-                AppColors.liquidPink,
-                AppColors.liquidPurple
-            ],
-            startPoint: animateGradient ? .topLeading : .bottomTrailing,
-            endPoint: animateGradient ? .bottomTrailing : .topLeading
-        )
-        .onAppear {
-            withAnimation(.easeInOut(duration: 5).repeatForever(autoreverses: true)) {
-                animateGradient = true
-            }
-        }
-    }
-}
-
 // MARK: - Compact Glass Card (for tight spaces)
 struct CompactGlassCard<Content: View>: View {
     let content: Content
-    
+
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
     }
-    
+
     var body: some View {
         content
             .padding(14)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(.ultraThinMaterial)
-                    
-                    LiquidGradient()
-                        .opacity(0.05)
-                        .clipShape(RoundedRectangle(cornerRadius: 14))
-                    
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(Color.white.opacity(0.08))
-                }
-            )
+            .ifIOS26 { view in
+                view.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 14))
+            } fallback: { view in
+                view.background(
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(.ultraThinMaterial)
+                        
+                        MonochromeGradient()
+                            .opacity(0.02)
+                            .clipShape(RoundedRectangle(cornerRadius: 14))
+                        
+                        RoundedRectangle(cornerRadius: 14)
+                            .fill(Color.white.opacity(0.04))
+                    }
+                )
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(Color.white.opacity(0.1), lineWidth: 0.5)
+                    .stroke(Color.white.opacity(0.06), lineWidth: 0.5)
             )
-            .shadow(color: Color.black.opacity(0.1), radius: 8, x: 0, y: 4)
+            .shadow(color: Color.black.opacity(0.08), radius: 8, x: 0, y: 4)
     }
 }
 
 // MARK: - Glass Sheet (for sections)
 struct GlassSheet<Content: View>: View {
     let content: Content
-    
+
     init(@ViewBuilder content: () -> Content) {
         self.content = content()
     }
-    
+
     var body: some View {
         content
             .padding(20)
-            .background(
-                ZStack {
-                    RoundedRectangle(cornerRadius: 24)
-                        .fill(.thinMaterial)
-                    
-                    LinearGradient(
-                        colors: [
-                            Color.white.opacity(0.1),
-                            Color.white.opacity(0.02)
-                        ],
-                        startPoint: .top,
-                        endPoint: .bottom
-                    )
-                    .clipShape(RoundedRectangle(cornerRadius: 24))
-                }
-            )
+            .ifIOS26 { view in
+                view.glassEffect(.regular, in: RoundedRectangle(cornerRadius: 24))
+            } fallback: { view in
+                view.background(
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 24)
+                            .fill(.ultraThinMaterial)
+                        
+                        LinearGradient(
+                            colors: [
+                                Color.white.opacity(0.05),
+                                Color.white.opacity(0.01)
+                            ],
+                            startPoint: .top,
+                            endPoint: .bottom
+                        )
+                        .clipShape(RoundedRectangle(cornerRadius: 24))
+                    }
+                )
+            }
             .overlay(
                 RoundedRectangle(cornerRadius: 24)
                     .stroke(
                         LinearGradient(
                             colors: [
-                                AppColors.liquidPurple.opacity(0.2),
+                                Color.white.opacity(0.08),
                                 Color.clear
                             ],
                             startPoint: .topLeading,
@@ -221,13 +192,62 @@ struct GlassSheet<Content: View>: View {
                         lineWidth: 1
                     )
             )
-            .shadow(color: Color.black.opacity(0.2), radius: 25, x: 0, y: 10)
+            .shadow(color: Color.black.opacity(0.15), radius: 25, x: 0, y: 10)
+    }
+}
+
+// MARK: - Monochrome Gradient
+struct MonochromeGradient: View {
+    @State private var animateGradient = false
+
+    var body: some View {
+        LinearGradient(
+            colors: [
+                Color.white.opacity(0.08),
+                Color.white.opacity(0.04),
+                Color.white.opacity(0.06),
+                Color.white.opacity(0.08)
+            ],
+            startPoint: animateGradient ? .topLeading : .bottomTrailing,
+            endPoint: animateGradient ? .bottomTrailing : .topLeading
+        )
+        .onAppear {
+            withAnimation(.linear(duration: 8).repeatForever(autoreverses: true)) {
+                animateGradient = true
+            }
+        }
+    }
+}
+
+// MARK: - iOS Availability Helper
+extension View {
+    @ViewBuilder
+    func ifIOS26(
+        transform: (Self) -> some View
+    ) -> some View {
+        if #available(iOS 26.0, *) {
+            transform(self)
+        } else {
+            self
+        }
+    }
+
+    @ViewBuilder
+    func ifIOS26(
+        transform: (Self) -> some View,
+        fallback: (Self) -> some View
+    ) -> some View {
+        if #available(iOS 26.0, *) {
+            transform(self)
+        } else {
+            fallback(self)
+        }
     }
 }
 
 #Preview {
     ZStack {
-        AppColors.darkBackground
+        AppColors.backgroundBlack
             .ignoresSafeArea()
         
         VStack(spacing: 20) {
@@ -237,9 +257,9 @@ struct GlassSheet<Content: View>: View {
                         .font(.title3)
                         .fontWeight(.bold)
                         .foregroundColor(.white)
-                    Text("This is a beautiful glass card with liquid gradient effects and subtle animations.")
+                    Text("Black & white design with iOS 26 Liquid Glass effect")
                         .font(.body)
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundColor(AppColors.secondaryText)
                 }
             }
             
@@ -251,7 +271,7 @@ struct GlassSheet<Content: View>: View {
                     Spacer()
                     Text("Glass")
                         .font(.caption)
-                        .foregroundColor(.white.opacity(0.6))
+                        .foregroundColor(AppColors.tertiaryText)
                 }
             }
             
@@ -262,7 +282,7 @@ struct GlassSheet<Content: View>: View {
                         .foregroundColor(.white)
                     Text("For larger content sections")
                         .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.7))
+                        .foregroundColor(AppColors.tertiaryText)
                 }
             }
         }

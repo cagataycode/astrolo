@@ -3,6 +3,7 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for Black & White Design
 //
 
 import SwiftUI
@@ -11,7 +12,7 @@ import SwiftData
 struct BirthDataInputView: View {
     @Environment(\.modelContext) private var modelContext
     @Binding var hasCompletedOnboarding: Bool
-    
+
     @State private var name = ""
     @State private var birthDate = Date()
     @State private var birthTime = Date()
@@ -19,13 +20,13 @@ struct BirthDataInputView: View {
     @State private var latitude: Double = 41.0082 // Istanbul default
     @State private var longitude: Double = 28.9784
     @State private var selectedTimezone = "Europe/Istanbul"
-    
+
     let timezones = ["Europe/Istanbul", "Europe/London", "Europe/Paris", "America/New_York", "America/Los_Angeles", "Asia/Tokyo", "Australia/Sydney"]
-    
+
     var body: some View {
         ZStack {
             LiquidGlassBackground()
-            
+
             ScrollView {
                 VStack(spacing: 16) {
                     // Header
@@ -45,7 +46,7 @@ struct BirthDataInputView: View {
                         createDefaultUser()
                         hasCompletedOnboarding = true
                     }
-                    .foregroundColor(.white.opacity(0.4))
+                    .foregroundColor(AppColors.quaternaryText)
                     .font(.system(size: 14, weight: .medium))
                     .padding(.bottom, 20)
                 }
@@ -54,7 +55,7 @@ struct BirthDataInputView: View {
         }
         .navigationBarHidden(true)
     }
-    
+
     // MARK: - Header Section
     private var headerSection: some View {
         VStack(spacing: 12) {
@@ -62,20 +63,20 @@ struct BirthDataInputView: View {
                 .font(.system(size: 32, weight: .bold, design: .rounded))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [.white, .white.opacity(0.9)],
+                        colors: [.white, .white.opacity(0.95)],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
                 )
-            
+
             Text("Natal haritanı oluşturmak için bilgilerini girmelisin")
                 .font(.subheadline)
-                .foregroundColor(.white.opacity(0.6))
+                .foregroundColor(AppColors.tertiaryText)
                 .multilineTextAlignment(.center)
         }
         .padding(.top, 20)
     }
-    
+
     // MARK: - Form Section
     private var formSection: some View {
         VStack(spacing: 20) {
@@ -86,69 +87,69 @@ struct BirthDataInputView: View {
                 placeholder: "Adın",
                 icon: "person.fill"
             )
-            
+
             // Birth Date
             GlassCard {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Doğum Tarihi")
                         .font(.caption)
-                        .foregroundColor(AppColors.liquidPurple)
+                        .foregroundColor(.white)
                         .fontWeight(.medium)
-                    
+
                     DatePicker("", selection: $birthDate, displayedComponents: .date)
                         .datePickerStyle(.graphical)
                         .colorScheme(.dark)
-                        .tint(AppColors.liquidPurple)
+                        .tint(.white)
                 }
             }
-            
+
             // Birth Time
             GlassCard {
                 VStack(alignment: .leading, spacing: 12) {
                     Text("Doğum Saati")
                         .font(.caption)
-                        .foregroundColor(AppColors.liquidPurple)
+                        .foregroundColor(.white)
                         .fontWeight(.medium)
-                    
+
                     DatePicker("", selection: $birthTime, displayedComponents: .hourAndMinute)
                         .datePickerStyle(.wheel)
                         .colorScheme(.dark)
-                        .tint(AppColors.liquidPurple)
+                        .tint(.white)
                 }
             }
-            
+
             // City / Location
             GlassCard {
                 VStack(alignment: .leading, spacing: 16) {
                     Text("Doğum Yeri")
                         .font(.caption)
-                        .foregroundColor(AppColors.liquidPurple)
+                        .foregroundColor(.white)
                         .fontWeight(.medium)
-                    
+
                     GlassTextField(
                         title: "",
                         text: $city,
                         placeholder: "Şehir",
                         icon: "location.fill"
                     )
-                    
+
                     // Coordinates display
                     HStack(spacing: 20) {
                         VStack(alignment: .leading, spacing: 4) {
                             Text("Enlem")
                                 .font(.caption2)
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(AppColors.quaternaryText)
                             Text(String(format: "%.4f°", latitude))
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(.white)
                         }
-                        
+
                         Spacer()
-                        
+
                         VStack(alignment: .trailing, spacing: 4) {
                             Text("Boylam")
                                 .font(.caption2)
-                                .foregroundColor(.white.opacity(0.4))
+                                .foregroundColor(AppColors.quaternaryText)
                             Text(String(format: "%.4f°", longitude))
                                 .font(.system(size: 14, weight: .semibold))
                                 .foregroundColor(.white)
@@ -160,13 +161,13 @@ struct BirthDataInputView: View {
                         RoundedRectangle(cornerRadius: 10)
                             .fill(.ultraThinMaterial)
                     )
-                    
+
                     // Location presets
                     VStack(alignment: .leading, spacing: 8) {
                         Text("Hızlı seçim")
                             .font(.caption2)
-                            .foregroundColor(.white.opacity(0.4))
-                        
+                            .foregroundColor(AppColors.quaternaryText)
+
                         ScrollView(.horizontal, showsIndicators: false) {
                             HStack(spacing: 10) {
                                 LocationPreset(title: "İstanbul", lat: 41.0082, lon: 28.9784) {
@@ -192,7 +193,7 @@ struct BirthDataInputView: View {
             }
         }
     }
-    
+
     // MARK: - Helper Methods
     private func selectLocation(_ lat: Double, _ lon: Double, _ cityName: String) {
         withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
@@ -201,12 +202,12 @@ struct BirthDataInputView: View {
             city = cityName
         }
     }
-    
+
     private func saveBirthData() {
         let calendar = Calendar.current
         let hour = calendar.component(.hour, from: birthTime)
         let minute = calendar.component(.minute, from: birthTime)
-        
+
         let birthData = BirthData(
             date: birthDate,
             timeHour: hour,
@@ -216,18 +217,18 @@ struct BirthDataInputView: View {
             city: city.isEmpty ? "Unknown" : city,
             timezone: selectedTimezone
         )
-        
+
         let settings = UserSettings()
-        
+
         let user = User(name: name)
         user.birthData = birthData
         user.settings = settings
         birthData.user = user
-        
+
         modelContext.insert(user)
         modelContext.insert(birthData)
         modelContext.insert(settings)
-        
+
         do {
             try modelContext.save()
             hasCompletedOnboarding = true
@@ -235,7 +236,7 @@ struct BirthDataInputView: View {
             print("Failed to save: \(error)")
         }
     }
-    
+
     private func createDefaultUser() {
         let birthData = BirthData(
             date: Date(),
@@ -246,18 +247,18 @@ struct BirthDataInputView: View {
             city: "İstanbul",
             timezone: "Europe/Istanbul"
         )
-        
+
         let settings = UserSettings()
         let user = User()
-        
+
         user.birthData = birthData
         user.settings = settings
         birthData.user = user
-        
+
         modelContext.insert(user)
         modelContext.insert(birthData)
         modelContext.insert(settings)
-        
+
         try? modelContext.save()
     }
 }
@@ -268,9 +269,9 @@ struct LocationPreset: View {
     let lat: Double
     let lon: Double
     let action: () -> Void
-    
+
     @State private var isPressed = false
-    
+
     var body: some View {
         Button(action: action) {
             Text(title)
@@ -282,14 +283,15 @@ struct LocationPreset: View {
                     ZStack {
                         RoundedRectangle(cornerRadius: 12)
                             .fill(.ultraThinMaterial)
-                        
-                        RoundedRectangle(cornerRadius: 12)
-                            .fill(Color.white.opacity(0.05))
+
+                        MonochromeGradient()
+                            .opacity(0.02)
+                            .clipShape(RoundedRectangle(cornerRadius: 12))
                     }
                 )
                 .overlay(
                     RoundedRectangle(cornerRadius: 12)
-                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                        .stroke(Color.white.opacity(0.08), lineWidth: 1)
                 )
         }
         .scaleEffect(isPressed ? 0.95 : 1.0)

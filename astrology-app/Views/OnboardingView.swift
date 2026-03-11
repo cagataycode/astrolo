@@ -3,6 +3,7 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for Black & White Design
 //
 
 import SwiftUI
@@ -41,7 +42,7 @@ struct OnboardingView: View {
             Button("Skip") {
                 hasCompletedOnboarding = true
             }
-            .foregroundColor(.white.opacity(0.5))
+            .foregroundColor(AppColors.tertiaryText)
             .font(.system(size: 15, weight: .medium))
             .padding(.top, 20)
             .padding(.trailing, 24)
@@ -73,9 +74,9 @@ struct OnboardingView: View {
         HStack(spacing: 10) {
             ForEach(0..<3) { index in
                 Circle()
-                    .fill(index == currentPage ? Color.white : Color.white.opacity(0.3))
+                    .fill(index == currentPage ? Color.white : AppColors.quaternaryText)
                     .frame(width: index == currentPage ? 8 : 6, height: index == currentPage ? 8 : 6)
-                    .shadow(color: index == currentPage ? AppColors.liquidPurple.opacity(0.5) : .clear, radius: 4)
+                    .shadow(color: index == currentPage ? Color.white.opacity(0.3) : .clear, radius: 4)
             }
         }
         .padding(.vertical, 12)
@@ -93,7 +94,7 @@ struct OnboardingView: View {
                 Button("Atla") {
                     hasCompletedOnboarding = true
                 }
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(AppColors.tertiaryText)
                 .font(.system(size: 15, weight: .medium))
             } else {
                 finalButton
@@ -106,14 +107,13 @@ struct OnboardingView: View {
     private var finalButton: some View {
         NavigationLink(destination: BirthDataInputView(hasCompletedOnboarding: $hasCompletedOnboarding)) {
             ZStack {
-                // Gradient button
+                // Monochrome gradient button
                 RoundedRectangle(cornerRadius: 16)
                     .fill(
                         LinearGradient(
                             colors: [
-                                AppColors.liquidPurple,
-                                AppColors.liquidBlue,
-                                AppColors.liquidPink
+                                Color.white.opacity(0.95),
+                                Color.white.opacity(0.85)
                             ],
                             startPoint: .leading,
                             endPoint: .trailing
@@ -125,15 +125,15 @@ struct OnboardingView: View {
                 // Glass overlay
                 RoundedRectangle(cornerRadius: 16)
                     .fill(.ultraThinMaterial)
-                    .opacity(0.2)
+                    .opacity(0.15)
                     .frame(maxWidth: .infinity)
                     .frame(height: 56)
 
                 Text("Başla")
                     .font(.system(size: 17, weight: .semibold))
-                    .foregroundColor(.white)
+                    .foregroundColor(.black)
             }
-            .shadow(color: AppColors.liquidPurple.opacity(0.5), radius: 20, x: 0, y: 10)
+            .shadow(color: Color.white.opacity(0.15), radius: 20, x: 0, y: 10)
         }
     }
 
@@ -143,7 +143,7 @@ struct OnboardingView: View {
             icon: "star.fill",
             title: "Hoş Geldin",
             description: "Astroloji yolculuğuna adım at. Kendi natal haritanı oluştur, günlük transitterini takip et.",
-            color: AppColors.liquidPurple
+            color: .white
         )
     }
 
@@ -152,7 +152,7 @@ struct OnboardingView: View {
             icon: "globe",
             title: "Çoklu Perspektif",
             description: "Aynı enerjiyi Batı ve Evrimsel astroloji perspektifinden yorumla. Kendi rezonansını bul.",
-            color: AppColors.liquidBlue
+            color: AppColors.lightGray
         )
     }
 
@@ -161,7 +161,7 @@ struct OnboardingView: View {
             icon: "brain.head.profile",
             title: "Yapay Zeka Destekli",
             description: "OpenAI ile kişiselleştirilmiş, derin içgörüler. 24 saat boyunca cached yorumlar.",
-            color: AppColors.liquidPink
+            color: AppColors.mediumGray
         )
     }
 }
@@ -174,18 +174,18 @@ struct OnboardingPage: View {
 
     @State private var animateGlow = false
     @State private var scale: CGFloat = 1.0
-    
+
     var body: some View {
         VStack(spacing: 32) {
-            // Large animated orb
+            // Large animated orb - monochrome
             ZStack {
                 // Outer glow
                 Circle()
                     .fill(
                         RadialGradient(
                             colors: [
-                                color.opacity(0.4),
-                                color.opacity(0.1),
+                                color.opacity(0.25),
+                                color.opacity(0.05),
                                 Color.clear
                             ],
                             center: .center,
@@ -196,7 +196,7 @@ struct OnboardingPage: View {
                     .frame(width: 200, height: 200)
                     .scaleEffect(animateGlow ? 1.1 : 1.0)
                     .blur(radius: 20)
-                    .opacity(0.6)
+                    .opacity(0.5)
                     .animation(.easeInOut(duration: 2).repeatForever(autoreverses: true), value: animateGlow)
 
                 // Main orb
@@ -215,13 +215,13 @@ struct OnboardingPage: View {
                     .frame(width: 140, height: 140)
                     .scaleEffect(scale)
                     .animation(.spring(response: 0.3, dampingFraction: 0.6), value: scale)
-                    .shadow(color: color.opacity(0.5), radius: 30, x: 0, y: 0)
+                    .shadow(color: color.opacity(0.3), radius: 30, x: 0, y: 0)
 
                 // Icon
                 Image(systemName: icon)
                     .font(.system(size: 50, weight: .medium))
-                    .foregroundColor(.white)
-                    .shadow(color: .white.opacity(0.3), radius: 5, x: 0, y: 0)
+                    .foregroundColor(.black)
+                    .shadow(color: .white.opacity(0.2), radius: 5, x: 0, y: 0)
             }
             .onAppear {
                 animateGlow = true
@@ -242,17 +242,17 @@ struct OnboardingPage: View {
                 .font(.system(size: 32, weight: .bold, design: .rounded))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [.white, .white.opacity(0.9)],
+                        colors: [.white, .white.opacity(0.95)],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
                 )
-                .shadow(color: color.opacity(0.3), radius: 10, x: 0, y: 5)
-            
+                .shadow(color: color.opacity(0.15), radius: 10, x: 0, y: 5)
+
             // Description
             Text(description)
                 .font(.system(size: 17))
-                .foregroundColor(.white.opacity(0.8))
+                .foregroundColor(AppColors.secondaryText)
                 .multilineTextAlignment(.center)
                 .lineSpacing(6)
                 .padding(.horizontal, 40)

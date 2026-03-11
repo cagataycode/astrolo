@@ -3,6 +3,7 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated with GlassTabView (UnionTabView 1:1 style)
 //
 
 import SwiftUI
@@ -11,15 +12,15 @@ import SwiftData
 struct ContentView: View {
     @Environment(\.modelContext) private var modelContext
     @Query private var users: [User]
-    
+
     @State private var hasCompletedOnboarding: Bool
     @State private var selectedTab: TabItem = .home
-    
+
     init() {
         let onboardingCompleted = UserDefaults.standard.bool(forKey: "hasCompletedOnboarding")
         _hasCompletedOnboarding = State(initialValue: onboardingCompleted)
     }
-    
+
     var body: some View {
         NavigationStack {
             ZStack {
@@ -43,37 +44,27 @@ struct MainTabView: View {
     @Binding var selectedTab: TabItem
     @Environment(\.modelContext) private var modelContext
     @Query private var users: [User]
-    
+
     var currentUser: User? {
         users.first
     }
-    
+
     var birthData: BirthData? {
         currentUser?.birthData
     }
-    
+
     var body: some View {
-        ZStack {
-            // Content based on selected tab
-            Group {
-                switch selectedTab {
-                case .home:
-                    HomeView()
-                case .chart:
-                    NatalChartView()
-                case .profile:
-                    SettingsView()
-                }
-            }
-            .frame(maxWidth: .infinity, maxHeight: .infinity)
-            
-            // Floating tab bar at bottom
-            VStack {
-                Spacer()
-                EnhancedLiquidGlassTabBar(selectedTab: $selectedTab)
-                    .padding(.bottom, 8)
-            }
+        GlassTabView(selection: $selectedTab, tabs: TabItem.allCases) {
+            HomeView()
+                .glassTab(TabItem.home)
+            NatalChartView()
+                .glassTab(TabItem.chart)
+            SettingsView()
+                .glassTab(TabItem.profile)
+        } item: { tab, isSelected in
+            TabItemContent(tab: tab, isSelected: isSelected)
         }
+        .preferredColorScheme(.dark)
     }
 }
 

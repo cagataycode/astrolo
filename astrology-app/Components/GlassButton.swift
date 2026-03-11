@@ -3,6 +3,7 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for Black & White Design
 //
 
 import SwiftUI
@@ -11,15 +12,15 @@ struct GlassButton: View {
     let title: String
     let icon: String?
     let action: () -> Void
-    
+
     @State private var isPressed = false
-    
+
     init(_ title: String, icon: String? = nil, action: @escaping () -> Void) {
         self.title = title
         self.icon = icon
         self.action = action
     }
-    
+
     var body: some View {
         Button(action: {
             withAnimation(.easeInOut(duration: 0.1)) {
@@ -35,7 +36,7 @@ struct GlassButton: View {
                     Image(systemName: icon)
                         .font(.title)
                 }
-                
+
                 Text(title)
                     .font(.headline)
             }
@@ -46,13 +47,15 @@ struct GlassButton: View {
                 ZStack {
                     RoundedRectangle(cornerRadius: 15)
                         .fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: 15)
-                        .fill(AppColors.liquidPurple.opacity(0.3))
+
+                    MonochromeGradient()
+                        .opacity(0.1)
+                        .clipShape(RoundedRectangle(cornerRadius: 15))
                 }
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 15)
-                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                    .stroke(Color.white.opacity(0.12), lineWidth: 1)
             )
             .scaleEffect(isPressed ? 0.95 : 1.0)
         }
@@ -64,15 +67,15 @@ struct GlassButtonOutline: View {
     let title: String
     let icon: String?
     let action: () -> Void
-    
+
     @State private var isPressed = false
-    
+
     init(_ title: String, icon: String? = nil, action: @escaping () -> Void) {
         self.title = title
         self.icon = icon
         self.action = action
     }
-    
+
     var body: some View {
         Button(action: {
             withAnimation(.easeInOut(duration: 0.1)) {
@@ -91,20 +94,22 @@ struct GlassButtonOutline: View {
                 Text(title)
                     .font(.system(size: 16, weight: .semibold))
             }
-            .foregroundColor(AppColors.liquidPurple)
+            .foregroundColor(.white)
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
             .background(
                 ZStack {
                     RoundedRectangle(cornerRadius: 14)
                         .fill(.ultraThinMaterial)
-                    RoundedRectangle(cornerRadius: 14)
-                        .fill(AppColors.glassWhite)
+
+                    MonochromeGradient()
+                        .opacity(0.02)
+                        .clipShape(RoundedRectangle(cornerRadius: 14))
                 }
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(AppColors.liquidPurple, lineWidth: 1.5)
+                    .stroke(Color.white.opacity(0.25), lineWidth: 1.5)
             )
             .scaleEffect(isPressed ? 0.95 : 1.0)
         }
@@ -114,7 +119,7 @@ struct GlassButtonOutline: View {
 
 #Preview {
     ZStack {
-        AppColors.darkBackground.ignoresSafeArea()
+        AppColors.backgroundBlack.ignoresSafeArea()
         VStack(spacing: 20) {
             GlassButton("Get Interpretation", icon: "sparkles") {}
             GlassButtonOutline("Get Interpretation", icon: "arrow.clockwise") {}

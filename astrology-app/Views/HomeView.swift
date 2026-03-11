@@ -3,6 +3,7 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for Black & White Design
 //
 
 import SwiftUI
@@ -97,12 +98,12 @@ struct HomeView: View {
             VStack(alignment: .leading, spacing: 6) {
                 Text(greeting)
                     .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundColor(AppColors.tertiaryText)
                 Text(currentUser?.name ?? "Astrology")
                     .font(.system(size: 32, weight: .bold, design: .rounded))
                     .foregroundStyle(
                         LinearGradient(
-                            colors: [.white, .white.opacity(0.9)],
+                            colors: [.white, .white.opacity(0.95)],
                             startPoint: .leading,
                             endPoint: .trailing
                         )
@@ -118,18 +119,18 @@ struct HomeView: View {
                         .fill(.ultraThinMaterial)
                         .frame(width: 44, height: 44)
                     
-                    LiquidGradient()
-                        .opacity(0.15)
+                    MonochromeGradient()
+                        .opacity(0.1)
                         .clipShape(Circle())
                         .frame(width: 44, height: 44)
                     
                     Image(systemName: "person.circle.fill")
                         .font(.system(size: 20))
-                        .foregroundColor(AppColors.liquidPurple)
+                        .foregroundColor(.white)
                 }
                 .overlay(
                     Circle()
-                        .stroke(Color.white.opacity(0.2), lineWidth: 1)
+                        .stroke(Color.white.opacity(0.15), lineWidth: 1)
                 )
             }
         }
@@ -144,7 +145,7 @@ struct HomeView: View {
             Text(formattedDate)
                 .font(.system(size: 14, weight: .medium))
         }
-        .foregroundColor(AppColors.liquidBlue)
+        .foregroundColor(AppColors.lightGray)
         .padding(.horizontal, 16)
         .padding(.vertical, 8)
         .background(
@@ -153,7 +154,7 @@ struct HomeView: View {
         )
         .overlay(
             Capsule()
-                .stroke(AppColors.liquidBlue.opacity(0.2), lineWidth: 1)
+                .stroke(AppColors.borderWhite.opacity(1.5), lineWidth: 1)
         )
     }
     
@@ -163,15 +164,13 @@ struct HomeView: View {
             QuickStatCard(
                 icon: "star.fill",
                 value: "\(transits.count)",
-                label: "Active Transits",
-                color: AppColors.liquidPurple
+                label: "Active Transits"
             )
             
             QuickStatCard(
                 icon: "moon.fill",
                 value: String(birthData?.date.formatted(.dateTime.day().month()) ?? "-"),
-                label: "Birth Date",
-                color: AppColors.liquidBlue
+                label: "Birth Date"
             )
         }
     }
@@ -187,7 +186,7 @@ struct HomeView: View {
                 if let refreshDate = refreshDate {
                     Text("Updated \(refreshDate.formatted(date: .omitted, time: .shortened))")
                         .font(.caption2)
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundColor(AppColors.quaternaryText)
                 }
             }
             
@@ -205,12 +204,12 @@ struct HomeView: View {
                     
                     if isLoading {
                         ProgressView()
-                            .tint(AppColors.liquidPurple)
+                            .tint(.white)
                             .scaleEffect(0.8)
                     } else {
                         Image(systemName: "arrow.clockwise")
                             .font(.system(size: 14, weight: .semibold))
-                            .foregroundColor(AppColors.liquidPurple)
+                            .foregroundColor(.white)
                     }
                 }
                 .overlay(
@@ -231,7 +230,7 @@ struct HomeView: View {
                         .fill(
                             RadialGradient(
                                 colors: [
-                                    AppColors.liquidPurple.opacity(0.2),
+                                    Color.white.opacity(0.1),
                                     Color.clear
                                 ],
                                 center: .center,
@@ -243,7 +242,7 @@ struct HomeView: View {
                     
                     Image(systemName: "star.slash")
                         .font(.system(size: 40))
-                        .foregroundColor(AppColors.liquidPurple)
+                        .foregroundColor(AppColors.lightGray)
                 }
                 
                 Text("No Active Transits")
@@ -253,7 +252,7 @@ struct HomeView: View {
                 
                 Text("Check back tomorrow for new cosmic insights")
                     .font(.subheadline)
-                    .foregroundColor(.white.opacity(0.6))
+                    .foregroundColor(AppColors.tertiaryText)
                     .multilineTextAlignment(.center)
             }
             .frame(maxWidth: .infinity)
@@ -266,15 +265,15 @@ struct HomeView: View {
         CompactGlassCard {
             HStack(spacing: 12) {
                 Image(systemName: "checkmark.circle.fill")
-                    .foregroundColor(.green)
+                    .foregroundColor(AppColors.success)
                 
                 VStack(alignment: .leading, spacing: 2) {
                     Text("Using cached data")
                         .font(.caption)
-                        .foregroundColor(.white.opacity(0.8))
+                        .foregroundColor(AppColors.secondaryText)
                     Text("Last updated: \(todayCachedTransits.first?.date.formatted(date: .omitted, time: .shortened) ?? "")")
                         .font(.caption2)
-                        .foregroundColor(.white.opacity(0.4))
+                        .foregroundColor(AppColors.quaternaryText)
                 }
                 
                 Spacer()
@@ -330,13 +329,12 @@ struct QuickStatCard: View {
     let icon: String
     let value: String
     let label: String
-    let color: Color
     
     var body: some View {
         VStack(spacing: 8) {
             Image(systemName: icon)
                 .font(.system(size: 20, weight: .semibold))
-                .foregroundColor(color)
+                .foregroundColor(.white)
             
             Text(value)
                 .font(.system(size: 22, weight: .bold))
@@ -344,7 +342,7 @@ struct QuickStatCard: View {
             
             Text(label)
                 .font(.caption)
-                .foregroundColor(.white.opacity(0.5))
+                .foregroundColor(AppColors.tertiaryText)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 16)
@@ -353,14 +351,14 @@ struct QuickStatCard: View {
                 RoundedRectangle(cornerRadius: 16)
                     .fill(.ultraThinMaterial)
                 
-                LiquidGradient()
-                    .opacity(0.05)
+                MonochromeGradient()
+                    .opacity(0.03)
                     .clipShape(RoundedRectangle(cornerRadius: 16))
             }
         )
         .overlay(
             RoundedRectangle(cornerRadius: 16)
-                .stroke(Color.white.opacity(0.1), lineWidth: 0.5)
+                .stroke(Color.white.opacity(0.08), lineWidth: 0.5)
         )
     }
 }
@@ -381,7 +379,7 @@ struct EnhancedTransitCard: View {
                     .fill(
                         RadialGradient(
                             colors: [
-                                orbColor.opacity(0.3),
+                                orbColor.opacity(0.15),
                                 Color.clear
                             ],
                             center: .center,
@@ -406,16 +404,16 @@ struct EnhancedTransitCard: View {
                     // Aspect badge
                     Text(transit.aspect)
                         .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.white)
+                        .foregroundColor(.black)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
                         .background(
                             Capsule()
-                                .fill(AppColors.liquidPink.opacity(0.3))
+                                .fill(Color.white.opacity(0.9))
                         )
                         .overlay(
                             Capsule()
-                                .stroke(AppColors.liquidPink.opacity(0.5), lineWidth: 1)
+                                .stroke(Color.white.opacity(0.5), lineWidth: 1)
                         )
                 }
                 
@@ -423,10 +421,10 @@ struct EnhancedTransitCard: View {
                 HStack(spacing: 6) {
                     Image(systemName: "house.fill")
                         .font(.system(size: 10))
-                        .foregroundColor(AppColors.liquidBlue)
+                        .foregroundColor(AppColors.lightGray)
                     Text("\(transit.house). House")
                         .font(.subheadline)
-                        .foregroundColor(.white.opacity(0.7))
+                        .foregroundColor(AppColors.secondaryText)
                 }
             }
             
@@ -434,7 +432,7 @@ struct EnhancedTransitCard: View {
             
             Image(systemName: "chevron.right")
                 .font(.system(size: 14, weight: .semibold))
-                .foregroundColor(.white.opacity(0.3))
+                .foregroundColor(AppColors.quaternaryText)
         }
         .padding(16)
         .background(
@@ -442,13 +440,13 @@ struct EnhancedTransitCard: View {
                 RoundedRectangle(cornerRadius: 18)
                     .fill(.ultraThinMaterial)
                 
-                LiquidGradient()
-                    .opacity(0.04)
+                MonochromeGradient()
+                    .opacity(0.02)
                     .clipShape(RoundedRectangle(cornerRadius: 18))
                 
                 // Highlight on left
                 RoundedRectangle(cornerRadius: 18)
-                    .fill(Color.white.opacity(0.05))
+                    .fill(Color.white.opacity(0.04))
                     .frame(width: 4)
                     .frame(maxWidth: .infinity, alignment: .leading)
             }
@@ -458,8 +456,8 @@ struct EnhancedTransitCard: View {
                 .stroke(
                     LinearGradient(
                         colors: [
-                            Color.white.opacity(0.15),
-                            Color.white.opacity(0.05)
+                            Color.white.opacity(0.12),
+                            Color.white.opacity(0.04)
                         ],
                         startPoint: .topLeading,
                         endPoint: .bottomTrailing
@@ -468,7 +466,7 @@ struct EnhancedTransitCard: View {
                 )
         )
         .shadow(
-            color: Color.black.opacity(0.08),
+            color: Color.black.opacity(0.1),
             radius: 12,
             x: 0,
             y: 6
@@ -484,12 +482,12 @@ struct EnhancedTransitCard: View {
     
     private var orbColor: Color {
         switch transit.planet.lowercased() {
-        case "sun", "güneş": return .orange
-        case "moon", "ay": return .white
-        case "mercury", "merkür": return AppColors.liquidBlue
-        case "venus", "venüs": return AppColors.liquidPink
-        case "mars": return .red
-        default: return AppColors.liquidPurple
+        case "sun", "güneş": return .white
+        case "moon", "ay": return AppColors.lightGray
+        case "mercury", "merkür": return AppColors.offWhite
+        case "venus", "venüs": return AppColors.lightGray.opacity(0.9)
+        case "mars": return AppColors.mediumGray
+        default: return Color.white.opacity(0.8)
         }
     }
 }

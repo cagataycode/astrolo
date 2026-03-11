@@ -3,12 +3,12 @@
 //  astrology-app
 //
 //  Created by Cagatay Uslu on 10.03.26.
+//  Updated for Black & White Design
 //
 
 import SwiftUI
 
 // MARK: - Ekol Selection Button Component
-
 struct EkolSelectionButton: View {
     let title: String
     let icon: String
@@ -23,7 +23,7 @@ struct EkolSelectionButton: View {
             VStack(spacing: 10) {
                 Image(systemName: icon)
                     .font(.title2)
-                    .foregroundColor(isSelected ? .white : color)
+                    .foregroundColor(isSelected ? .black : color)
                 
                 Text(title)
                     .font(.subheadline)
@@ -32,7 +32,7 @@ struct EkolSelectionButton: View {
                 
                 if isSelected {
                     Image(systemName: "checkmark.circle.fill")
-                        .foregroundColor(.green)
+                        .foregroundColor(AppColors.success)
                         .font(.caption)
                         .transition(.scale.combined(with: .opacity))
                 }
@@ -44,8 +44,8 @@ struct EkolSelectionButton: View {
                     RoundedRectangle(cornerRadius: 18)
                         .fill(.ultraThinMaterial)
                     
-                    LiquidGradient()
-                        .opacity(isSelected ? 0.2 : 0.03)
+                    MonochromeGradient()
+                        .opacity(isSelected ? 0.15 : 0.03)
                         .clipShape(RoundedRectangle(cornerRadius: 18))
                 }
             )
@@ -56,8 +56,8 @@ struct EkolSelectionButton: View {
                             .stroke(
                                 LinearGradient(
                                     colors: [
-                                        color.opacity(0.5),
-                                        color.opacity(0.2)
+                                        Color.white.opacity(0.4),
+                                        Color.white.opacity(0.2)
                                     ],
                                     startPoint: .topLeading,
                                     endPoint: .bottomTrailing
@@ -68,7 +68,7 @@ struct EkolSelectionButton: View {
                         RoundedRectangle(cornerRadius: 18)
                             .stroke(
                                 LinearGradient(
-                                    colors: [Color.white.opacity(0.1), Color.white.opacity(0.1)],
+                                    colors: [Color.white.opacity(0.1), Color.white.opacity(0.05)],
                                     startPoint: .leading,
                                     endPoint: .trailing
                                 ),
@@ -78,7 +78,7 @@ struct EkolSelectionButton: View {
                 }
             )
             .shadow(
-                color: isSelected ? color.opacity(0.2) : Color.black.opacity(0.05),
+                color: isSelected ? Color.white.opacity(0.1) : Color.black.opacity(0.05),
                 radius: isSelected ? 12 : 6,
                 x: 0,
                 y: isSelected ? 6 : 3
@@ -94,35 +94,34 @@ struct EkolSelectionButton: View {
 }
 
 // MARK: - Transit Detail View
-
 struct TransitDetailView: View {
     let transit: TransitInfo
     let birthData: BirthData?
-    
+
     @StateObject private var openAIClient = OpenAIClient.shared
     @State private var westernInterpretation: String?
     @State private var evolutionaryInterpretation: String?
     @State private var isLoadingWestern = true
     @State private var isLoadingEvolutionary = true
     @State private var selectedEkol: EkolType = .western
-    
+
     enum EkolType: String, CaseIterable {
         case western = "Batı"
         case evolutionary = "Evrimsel"
     }
-    
+
     var body: some View {
         ZStack {
             LiquidGlassBackground()
-            
+
             ScrollView {
                 VStack(spacing: 16) {
                     // Header with transit info
                     transitHeader
-                    
+
                     // Ekol selection buttons
                     ekolSelector
-                    
+
                     // Interpretation content
                     if selectedEkol == .western {
                         interpretationSection(
@@ -139,7 +138,7 @@ struct TransitDetailView: View {
                             icon: "star.fill"
                         )
                     }
-                    
+
                     Spacer(minLength: 60)
                 }
                 .padding(.horizontal, 20)
@@ -151,7 +150,7 @@ struct TransitDetailView: View {
             await loadInterpretations()
         }
     }
-    
+
     // MARK: - Transit Header
     private var transitHeader: some View {
         VStack(spacing: 12) {
@@ -161,7 +160,7 @@ struct TransitDetailView: View {
                     .fill(
                         RadialGradient(
                             colors: [
-                                orbColor.opacity(0.3),
+                                orbColor.opacity(0.15),
                                 Color.clear
                             ],
                             center: .center,
@@ -170,39 +169,39 @@ struct TransitDetailView: View {
                         )
                     )
                     .frame(width: 160, height: 160)
-                
+
                 EnergyOrb(planet: transit.planet, size: 100)
             }
-            
+
             // Planet name
             Text(transit.planet)
                 .font(.system(size: 28, weight: .bold, design: .rounded))
                 .foregroundStyle(
                     LinearGradient(
-                        colors: [.white, .white.opacity(0.9)],
+                        colors: [.white, .white.opacity(0.95)],
                         startPoint: .leading,
                         endPoint: .trailing
                     )
                 )
-            
+
             // Aspect and house info
             HStack(spacing: 12) {
                 // Aspect badge
                 Label(transit.aspect, systemImage: "circle.hexagongrid")
                     .font(.subheadline)
                     .fontWeight(.semibold)
-                    .foregroundColor(.white)
+                    .foregroundColor(.black)
                     .padding(.horizontal, 14)
                     .padding(.vertical, 8)
                     .background(
                         Capsule()
-                            .fill(AppColors.liquidPink.opacity(0.25))
+                            .fill(Color.white.opacity(0.9))
                     )
                     .overlay(
                         Capsule()
-                            .stroke(AppColors.liquidPink.opacity(0.5), lineWidth: 1)
+                            .stroke(Color.white.opacity(0.5), lineWidth: 1)
                     )
-                
+
                 // House badge
                 Label("\(transit.house). Ev", systemImage: "house.fill")
                     .font(.subheadline)
@@ -212,17 +211,17 @@ struct TransitDetailView: View {
                     .padding(.vertical, 8)
                     .background(
                         Capsule()
-                            .fill(AppColors.liquidBlue.opacity(0.25))
+                            .fill(AppColors.borderWhite.opacity(2))
                     )
                     .overlay(
                         Capsule()
-                            .stroke(AppColors.liquidBlue.opacity(0.5), lineWidth: 1)
+                            .stroke(AppColors.borderWhite.opacity(1.5), lineWidth: 1)
                     )
             }
         }
         .padding(.vertical, 20)
     }
-    
+
     // MARK: - Ekol Selector
     private var ekolSelector: some View {
         HStack(spacing: 12) {
@@ -231,7 +230,7 @@ struct TransitDetailView: View {
                     title: ekol.rawValue,
                     icon: ekol == .western ? "sparkles" : "star.fill",
                     isSelected: selectedEkol == ekol,
-                    color: ekol == .western ? AppColors.liquidPurple : AppColors.liquidBlue
+                    color: ekol == .western ? .white : AppColors.lightGray
                 ) {
                     withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
                         selectedEkol = ekol
@@ -240,26 +239,26 @@ struct TransitDetailView: View {
             }
         }
     }
-    
+
     // MARK: - Interpretation Section
     private func interpretationSection(title: String, content: String?, isLoading: Bool, icon: String) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .foregroundColor(AppColors.liquidPurple)
+                    .foregroundColor(.white)
                 Text(title)
                     .font(.headline)
                     .foregroundColor(.white)
             }
-            
+
             if isLoading {
                 LiquidGlassCard {
                     VStack(spacing: 16) {
                         ProgressView()
-                            .tint(AppColors.liquidPurple)
+                            .tint(.white)
                         Text("Yorum yükleniyor...")
                             .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(AppColors.tertiaryText)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 30)
@@ -268,7 +267,7 @@ struct TransitDetailView: View {
                 LiquidGlassCard {
                     Text(text)
                         .font(.body)
-                        .foregroundColor(.white.opacity(0.9))
+                        .foregroundColor(AppColors.secondaryText)
                         .lineSpacing(6)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -277,10 +276,10 @@ struct TransitDetailView: View {
                     VStack(spacing: 12) {
                         Image(systemName: "exclamationmark.triangle")
                             .font(.title2)
-                            .foregroundColor(.orange)
+                            .foregroundColor(AppColors.warning)
                         Text("Yorum yüklenemedi")
                             .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.6))
+                            .foregroundColor(AppColors.tertiaryText)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 30)
@@ -288,22 +287,22 @@ struct TransitDetailView: View {
             }
         }
     }
-    
+
     // MARK: - Helpers
     private var orbColor: Color {
         switch transit.planet.lowercased() {
-        case "sun", "güneş": return .orange
-        case "moon", "ay": return .white
-        case "mercury", "merkür": return AppColors.liquidBlue
-        case "venus", "venüs": return AppColors.liquidPink
-        case "mars": return .red
-        default: return AppColors.liquidPurple
+        case "sun", "güneş": return .white
+        case "moon", "ay": return AppColors.lightGray
+        case "mercury", "merkür": return AppColors.offWhite
+        case "venus", "venüs": return AppColors.lightGray.opacity(0.9)
+        case "mars": return AppColors.mediumGray
+        default: return Color.white.opacity(0.8)
         }
     }
-    
+
     private func loadInterpretations() async {
         guard let birthData = birthData else { return }
-        
+
         // Load Western interpretation
         isLoadingWestern = true
         if let result = await openAIClient.getWesternInterpretation(birthData: birthData, transit: transit) {
@@ -316,7 +315,7 @@ struct TransitDetailView: View {
                 self.isLoadingWestern = false
             }
         }
-        
+
         // Load Evolutionary interpretation
         isLoadingEvolutionary = true
         if let result = await openAIClient.getEvolutionaryInterpretation(birthData: birthData, transit: transit) {
