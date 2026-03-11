@@ -16,35 +16,37 @@ struct GlassCard<Content: View>: View {
     
     var body: some View {
         content
-            .padding(20)
+            .padding()
             .background(
-                RoundedRectangle(cornerRadius: 20)
-                    .fill(AppColors.glassWhite)
-                    .background(
-                        RoundedRectangle(cornerRadius: 20)
-                            .fill(.ultraThinMaterial)
-                    )
+                ZStack {
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: 20)
+                        .fill(
+                            LinearGradient(
+                                colors: [
+                                    Color.white.opacity(0.1),
+                                    Color.white.opacity(0.05)
+                                ],
+                                startPoint: .topLeading,
+                                endPoint: .bottomTrailing
+                            )
+                        )
+                }
             )
             .overlay(
                 RoundedRectangle(cornerRadius: 20)
-                    .stroke(
-                        LinearGradient(
-                            colors: [AppColors.liquidPurple.opacity(0.5), AppColors.liquidBlue.opacity(0.3)],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        ),
-                        lineWidth: 1
-                    )
+                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
             )
-            .shadow(color: AppColors.liquidPurple.opacity(0.1), radius: 10, x: 0, y: 5)
+            .shadow(color: Color.black.opacity(0.1), radius: 10, x: 0, y: 5)
     }
 }
 
 #Preview {
     ZStack {
-        AppColors.darkBackground.ignoresSafeArea()
+        Color.black.ignoresSafeArea()
         GlassCard {
-            Text("Transit Card")
+            Text("Hello")
                 .foregroundColor(.white)
         }
     }

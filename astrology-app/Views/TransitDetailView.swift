@@ -6,215 +6,329 @@
 //
 
 import SwiftUI
-import SwiftData
+
+// MARK: - Ekol Selection Button Component
+
+struct EkolSelectionButton: View {
+    let title: String
+    let icon: String
+    let isSelected: Bool
+    let color: Color
+    let action: () -> Void
+    
+    @State private var isPressed = false
+    
+    var body: some View {
+        Button(action: action) {
+            VStack(spacing: 10) {
+                Image(systemName: icon)
+                    .font(.title2)
+                    .foregroundColor(isSelected ? .white : color)
+                
+                Text(title)
+                    .font(.subheadline)
+                    .fontWeight(isSelected ? .semibold : .medium)
+                    .foregroundColor(.white)
+                
+                if isSelected {
+                    Image(systemName: "checkmark.circle.fill")
+                        .foregroundColor(.green)
+                        .font(.caption)
+                        .transition(.scale.combined(with: .opacity))
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 14)
+            .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: 18)
+                        .fill(.ultraThinMaterial)
+                    
+                    LiquidGradient()
+                        .opacity(isSelected ? 0.2 : 0.03)
+                        .clipShape(RoundedRectangle(cornerRadius: 18))
+                }
+            )
+            .overlay(
+                Group {
+                    if isSelected {
+                        RoundedRectangle(cornerRadius: 18)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [
+                                        color.opacity(0.5),
+                                        color.opacity(0.2)
+                                    ],
+                                    startPoint: .topLeading,
+                                    endPoint: .bottomTrailing
+                                ),
+                                lineWidth: 1.5
+                            )
+                    } else {
+                        RoundedRectangle(cornerRadius: 18)
+                            .stroke(
+                                LinearGradient(
+                                    colors: [Color.white.opacity(0.1), Color.white.opacity(0.1)],
+                                    startPoint: .leading,
+                                    endPoint: .trailing
+                                ),
+                                lineWidth: 1
+                            )
+                    }
+                }
+            )
+            .shadow(
+                color: isSelected ? color.opacity(0.2) : Color.black.opacity(0.05),
+                radius: isSelected ? 12 : 6,
+                x: 0,
+                y: isSelected ? 6 : 3
+            )
+            .scaleEffect(isPressed ? 0.97 : 1.0)
+        }
+        .buttonStyle(PlainButtonStyle())
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isPressed)
+        .onLongPressGesture(minimumDuration: 0) {
+            isPressed = true
+        }
+    }
+}
+
+// MARK: - Transit Detail View
 
 struct TransitDetailView: View {
-    @Environment(\.modelContext) private var modelContext
-    
     let transit: TransitInfo
     let birthData: BirthData?
     
     @StateObject private var openAIClient = OpenAIClient.shared
-    
     @State private var westernInterpretation: String?
     @State private var evolutionaryInterpretation: String?
-    @State private var isLoadingWestern = false
-    @State private var isLoadingEvolutionary = false
+    @State private var isLoadingWestern = true
+    @State private var isLoadingEvolutionary = true
+    @State private var selectedEkol: EkolType = .western
+    
+    enum EkolType: String, CaseIterable {
+        case western = "Batı"
+        case evolutionary = "Evrimsel"
+    }
     
     var body: some View {
         ZStack {
-            AppColors.darkBackground.ignoresSafeArea()
+            LiquidGlassBackground()
             
             ScrollView {
-                VStack(spacing: 24) {
-                    // Header with orb
-                    VStack(spacing: 16) {
-                        EnergyOrb(planet: transit.planet, size: 100)
-                        
-                        Text(transit.planet)
-                            .font(.system(size: 32, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
-                        
-                        HStack(spacing: 12) {
-                            Text(transit.aspect)
-                                .font(.title3)
-                                .foregroundColor(AppColors.liquidPink)
-                            Text("\(transit.house). Ev")
-                                .font(.title3)
-                                .foregroundColor(AppColors.liquidBlue)
-                        }
-                    }
-                    .padding(.top, 20)
+                VStack(spacing: 16) {
+                    // Header with transit info
+                    transitHeader
                     
-                    // Western Interpretation
-                    interpretationSection(
-                        title: "Batı Astrolojisi",
-                        icon: "globe",
-                        color: AppColors.liquidPurple,
-                        interpretation: westernInterpretation,
-                        isLoading: isLoadingWestern
-                    ) {
-                        loadWesternInterpretation()
+                    // Ekol selection buttons
+                    ekolSelector
+                    
+                    // Interpretation content
+                    if selectedEkol == .western {
+                        interpretationSection(
+                            title: "Batı Astrolojisi Yorumu",
+                            content: westernInterpretation,
+                            isLoading: isLoadingWestern,
+                            icon: "sparkles"
+                        )
+                    } else {
+                        interpretationSection(
+                            title: "Evrimsel Astrolojisi Yorumu",
+                            content: evolutionaryInterpretation,
+                            isLoading: isLoadingEvolutionary,
+                            icon: "star.fill"
+                        )
                     }
                     
-                    // Evolutionary Interpretation
-                    interpretationSection(
-                        title: "Evrimsel Astrolojisi",
-                        icon: "arrow.triangle.2.circlepath",
-                        color: AppColors.liquidBlue,
-                        interpretation: evolutionaryInterpretation,
-                        isLoading: isLoadingEvolutionary
-                    ) {
-                        loadEvolutionaryInterpretation()
-                    }
-                    
-                    // "Bana Uydu" button
-                    GlassButton("Bana Uydu", icon: "heart.fill") {
-                        saveToUserPreferences()
-                    }
-                    .padding(.top, 10)
+                    Spacer(minLength: 60)
                 }
                 .padding(.horizontal, 20)
-                .padding(.bottom, 40)
+                .padding(.top, 10)
             }
         }
         .navigationBarTitleDisplayMode(.inline)
+        .task {
+            await loadInterpretations()
+        }
     }
     
-    private func interpretationSection(
-        title: String,
-        icon: String,
-        color: Color,
-        interpretation: String?,
-        isLoading: Bool,
-        onLoad: @escaping () -> Void
-    ) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
-            HStack {
+    // MARK: - Transit Header
+    private var transitHeader: some View {
+        VStack(spacing: 12) {
+            // Energy orb
+            ZStack {
+                Circle()
+                    .fill(
+                        RadialGradient(
+                            colors: [
+                                orbColor.opacity(0.3),
+                                Color.clear
+                            ],
+                            center: .center,
+                            startRadius: 0,
+                            endRadius: 80
+                        )
+                    )
+                    .frame(width: 160, height: 160)
+                
+                EnergyOrb(planet: transit.planet, size: 100)
+            }
+            
+            // Planet name
+            Text(transit.planet)
+                .font(.system(size: 28, weight: .bold, design: .rounded))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [.white, .white.opacity(0.9)],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+            
+            // Aspect and house info
+            HStack(spacing: 12) {
+                // Aspect badge
+                Label(transit.aspect, systemImage: "circle.hexagongrid")
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule()
+                            .fill(AppColors.liquidPink.opacity(0.25))
+                    )
+                    .overlay(
+                        Capsule()
+                            .stroke(AppColors.liquidPink.opacity(0.5), lineWidth: 1)
+                    )
+                
+                // House badge
+                Label("\(transit.house). Ev", systemImage: "house.fill")
+                    .font(.subheadline)
+                    .fontWeight(.semibold)
+                    .foregroundColor(.white)
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 8)
+                    .background(
+                        Capsule()
+                            .fill(AppColors.liquidBlue.opacity(0.25))
+                    )
+                    .overlay(
+                        Capsule()
+                            .stroke(AppColors.liquidBlue.opacity(0.5), lineWidth: 1)
+                    )
+            }
+        }
+        .padding(.vertical, 20)
+    }
+    
+    // MARK: - Ekol Selector
+    private var ekolSelector: some View {
+        HStack(spacing: 12) {
+            ForEach(EkolType.allCases, id: \.self) { ekol in
+                EkolSelectionButton(
+                    title: ekol.rawValue,
+                    icon: ekol == .western ? "sparkles" : "star.fill",
+                    isSelected: selectedEkol == ekol,
+                    color: ekol == .western ? AppColors.liquidPurple : AppColors.liquidBlue
+                ) {
+                    withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+                        selectedEkol = ekol
+                    }
+                }
+            }
+        }
+    }
+    
+    // MARK: - Interpretation Section
+    private func interpretationSection(title: String, content: String?, isLoading: Bool, icon: String) -> some View {
+        VStack(alignment: .leading, spacing: 16) {
+            HStack(spacing: 8) {
                 Image(systemName: icon)
-                    .foregroundColor(color)
+                    .foregroundColor(AppColors.liquidPurple)
                 Text(title)
                     .font(.headline)
                     .foregroundColor(.white)
             }
             
             if isLoading {
-                HStack {
-                    Spacer()
-                    VStack(spacing: 8) {
+                LiquidGlassCard {
+                    VStack(spacing: 16) {
                         ProgressView()
-                            .tint(color)
-                        Text("Yorum alınıyor...")
-                            .font(.caption)
-                            .foregroundColor(.gray)
+                            .tint(AppColors.liquidPurple)
+                        Text("Yorum yükleniyor...")
+                            .font(.subheadline)
+                            .foregroundColor(.white.opacity(0.6))
                     }
-                    Spacer()
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 30)
                 }
-                .padding(.vertical, 30)
-            } else if let text = interpretation {
-                GlassCard {
+            } else if let text = content {
+                LiquidGlassCard {
                     Text(text)
                         .font(.body)
-                        .foregroundColor(.white)
+                        .foregroundColor(.white.opacity(0.9))
                         .lineSpacing(6)
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
             } else {
-                GlassButtonOutline("Yorumu Getir", icon: "arrow.clockwise") {
-                    onLoad()
+                LiquidGlassCard {
+                    VStack(spacing: 12) {
+                        Image(systemName: "exclamationmark.triangle")
+                            .font(.title2)
+                            .foregroundColor(.orange)
+                        Text("Yorum yüklenemedi")
+                            .font(.subheadline)
+                            .foregroundColor(.white.opacity(0.6))
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 30)
                 }
             }
         }
-        .padding(.top, 10)
     }
     
-    private func loadWesternInterpretation() {
+    // MARK: - Helpers
+    private var orbColor: Color {
+        switch transit.planet.lowercased() {
+        case "sun", "güneş": return .orange
+        case "moon", "ay": return .white
+        case "mercury", "merkür": return AppColors.liquidBlue
+        case "venus", "venüs": return AppColors.liquidPink
+        case "mars": return .red
+        default: return AppColors.liquidPurple
+        }
+    }
+    
+    private func loadInterpretations() async {
         guard let birthData = birthData else { return }
         
+        // Load Western interpretation
         isLoadingWestern = true
-        
-        Task {
-            // Check cache first
-            if let cached = await CacheService.shared.getCachedTransit(
-                for: transit.date,
-                planet: transit.planet,
-                aspect: transit.aspect,
-                ekol: "Batı",
-                in: modelContext
-            ) {
-                self.westernInterpretation = cached.interpretation
+        if let result = await openAIClient.getWesternInterpretation(birthData: birthData, transit: transit) {
+            await MainActor.run {
+                self.westernInterpretation = result
                 self.isLoadingWestern = false
-                return
             }
-            
-            // Fetch from API
-            let interpretation = await openAIClient.getWesternInterpretation(
-                birthData: birthData,
-                transit: transit
-            )
-            
-            self.westernInterpretation = interpretation
-            self.isLoadingWestern = false
-            
-            // Cache it
-            if let text = interpretation {
-                let cachedTransit = CachedTransit(
-                    date: transit.date,
-                    planet: transit.planet,
-                    aspect: transit.aspect,
-                    house: transit.house,
-                    interpretation: text,
-                    ekol: "Batı",
-                    expiresAt: await CacheService.shared.createExpirationDate()
-                )
-                await CacheService.shared.cacheTransit(cachedTransit, in: modelContext)
+        } else {
+            await MainActor.run {
+                self.isLoadingWestern = false
             }
         }
-    }
-    
-    private func loadEvolutionaryInterpretation() {
-        guard let birthData = birthData else { return }
         
+        // Load Evolutionary interpretation
         isLoadingEvolutionary = true
-        
-        Task {
-            if let cached = await CacheService.shared.getCachedTransit(
-                for: transit.date,
-                planet: transit.planet,
-                aspect: transit.aspect,
-                ekol: "Evrim",
-                in: modelContext
-            ) {
-                self.evolutionaryInterpretation = cached.interpretation
+        if let result = await openAIClient.getEvolutionaryInterpretation(birthData: birthData, transit: transit) {
+            await MainActor.run {
+                self.evolutionaryInterpretation = result
                 self.isLoadingEvolutionary = false
-                return
             }
-            
-            let interpretation = await openAIClient.getEvolutionaryInterpretation(
-                birthData: birthData,
-                transit: transit
-            )
-            
-            self.evolutionaryInterpretation = interpretation
-            self.isLoadingEvolutionary = false
-            
-            if let text = interpretation {
-                let cachedTransit = CachedTransit(
-                    date: transit.date,
-                    planet: transit.planet,
-                    aspect: transit.aspect,
-                    house: transit.house,
-                    interpretation: text,
-                    ekol: "Evrim",
-                    expiresAt: await CacheService.shared.createExpirationDate()
-                )
-                await CacheService.shared.cacheTransit(cachedTransit, in: modelContext)
+        } else {
+            await MainActor.run {
+                self.isLoadingEvolutionary = false
             }
         }
-    }
-    
-    private func saveToUserPreferences() {
-        // This would update user's preferred ekol based on their choice
     }
 }
 

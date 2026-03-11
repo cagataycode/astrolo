@@ -30,29 +30,31 @@ struct GlassButton: View {
                 action()
             }
         }) {
-            HStack(spacing: 8) {
+            VStack(spacing: 10) {
                 if let icon = icon {
                     Image(systemName: icon)
-                        .font(.system(size: 16, weight: .semibold))
+                        .font(.title)
                 }
+                
                 Text(title)
-                    .font(.system(size: 16, weight: .semibold))
+                    .font(.headline)
             }
             .foregroundColor(.white)
-            .padding(.horizontal, 24)
-            .padding(.vertical, 14)
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 20)
             .background(
-                RoundedRectangle(cornerRadius: 14)
-                    .fill(
-                        LinearGradient(
-                            colors: [AppColors.liquidPurple, AppColors.liquidBlue],
-                            startPoint: .leading,
-                            endPoint: .trailing
-                        )
-                    )
+                ZStack {
+                    RoundedRectangle(cornerRadius: 15)
+                        .fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: 15)
+                        .fill(AppColors.liquidPurple.opacity(0.3))
+                }
+            )
+            .overlay(
+                RoundedRectangle(cornerRadius: 15)
+                    .stroke(Color.white.opacity(0.2), lineWidth: 1)
             )
             .scaleEffect(isPressed ? 0.95 : 1.0)
-            .shadow(color: AppColors.liquidPurple.opacity(0.3), radius: isPressed ? 5 : 10, x: 0, y: isPressed ? 2 : 5)
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -93,12 +95,16 @@ struct GlassButtonOutline: View {
             .padding(.horizontal, 24)
             .padding(.vertical, 14)
             .background(
+                ZStack {
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(.ultraThinMaterial)
+                    RoundedRectangle(cornerRadius: 14)
+                        .fill(AppColors.glassWhite)
+                }
+            )
+            .overlay(
                 RoundedRectangle(cornerRadius: 14)
-                    .stroke(AppColors.liquidPurple, lineWidth: 2)
-                    .background(
-                        RoundedRectangle(cornerRadius: 14)
-                            .fill(AppColors.glassWhite)
-                    )
+                    .stroke(AppColors.liquidPurple, lineWidth: 1.5)
             )
             .scaleEffect(isPressed ? 0.95 : 1.0)
         }
@@ -110,8 +116,8 @@ struct GlassButtonOutline: View {
     ZStack {
         AppColors.darkBackground.ignoresSafeArea()
         VStack(spacing: 20) {
-            GlassButton("Başla", icon: "star.fill") {}
-            GlassButtonOutline("İleri", icon: "arrow.right") {}
+            GlassButton("Get Interpretation", icon: "sparkles") {}
+            GlassButtonOutline("Get Interpretation", icon: "arrow.clockwise") {}
         }
     }
 }

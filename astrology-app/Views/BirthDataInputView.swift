@@ -24,141 +24,182 @@ struct BirthDataInputView: View {
     
     var body: some View {
         ZStack {
-            AppColors.darkBackground.ignoresSafeArea()
+            LiquidGlassBackground()
             
             ScrollView {
-                VStack(spacing: 24) {
+                VStack(spacing: 16) {
                     // Header
-                    VStack(spacing: 8) {
-                        Text("Doğum Bilgilerin")
-                            .font(.system(size: 28, weight: .bold, design: .rounded))
-                            .foregroundColor(.white)
-                        
-                        Text("Natal haritanı oluşturmak için bilgilerini girmelisin")
-                            .font(.subheadline)
-                            .foregroundColor(.white.opacity(0.7))
-                    }
-                    .padding(.top, 20)
-                    
-                    // Name
-                    GlassCard {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("İsmin")
-                                .font(.caption)
-                                .foregroundColor(AppColors.liquidPurple)
-                            TextField("Adın", text: $name)
-                                .textFieldStyle(PlainTextFieldStyle())
-                                .foregroundColor(.white)
-                        }
-                    }
-                    
-                    // Birth Date
-                    GlassCard {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Doğum Tarihi")
-                                .font(.caption)
-                                .foregroundColor(AppColors.liquidPurple)
-                            DatePicker("", selection: $birthDate, displayedComponents: .date)
-                                .datePickerStyle(.graphical)
-                                .colorScheme(.dark)
-                                .tint(AppColors.liquidPurple)
-                        }
-                    }
-                    
-                    // Birth Time
-                    GlassCard {
-                        VStack(alignment: .leading, spacing: 8) {
-                            Text("Doğum Saati")
-                                .font(.caption)
-                                .foregroundColor(AppColors.liquidPurple)
-                            DatePicker("", selection: $birthTime, displayedComponents: .hourAndMinute)
-                                .datePickerStyle(.wheel)
-                                .colorScheme(.dark)
-                                .tint(AppColors.liquidPurple)
-                        }
-                    }
-                    
-                    // City / Location
-                    GlassCard {
-                        VStack(alignment: .leading, spacing: 12) {
-                            Text("Doğum Yeri")
-                                .font(.caption)
-                                .foregroundColor(AppColors.liquidPurple)
-                            
-                            TextField("Şehir", text: $city)
-                                .textFieldStyle(PlainTextFieldStyle())
-                                .foregroundColor(.white)
-                            
-                            HStack {
-                                VStack(alignment: .leading) {
-                                    Text("Enlem")
-                                        .font(.caption2)
-                                        .foregroundColor(.gray)
-                                    Text(String(format: "%.4f", latitude))
-                                        .foregroundColor(.white)
-                                }
-                                Spacer()
-                                VStack(alignment: .trailing) {
-                                    Text("Boylam")
-                                        .font(.caption2)
-                                        .foregroundColor(.gray)
-                                    Text(String(format: "%.4f", longitude))
-                                        .foregroundColor(.white)
-                                }
-                            }
-                            
-                            // Simple location presets
-                            ScrollView(.horizontal, showsIndicators: false) {
-                                HStack(spacing: 8) {
-                                    LocationButton(title: "İstanbul", lat: 41.0082, lon: 28.9784) {
-                                        latitude = 41.0082
-                                        longitude = 28.9784
-                                        city = "İstanbul"
-                                    }
-                                    LocationButton(title: "Ankara", lat: 39.9334, lon: 32.8597) {
-                                        latitude = 39.9334
-                                        longitude = 32.8597
-                                        city = "Ankara"
-                                    }
-                                    LocationButton(title: "İzmir", lat: 38.4237, lon: 27.1428) {
-                                        latitude = 38.4237
-                                        longitude = 27.1428
-                                        city = "İzmir"
-                                    }
-                                    LocationButton(title: "London", lat: 51.5074, lon: -0.1278) {
-                                        latitude = 51.5074
-                                        longitude = -0.1278
-                                        city = "London"
-                                    }
-                                    LocationButton(title: "New York", lat: 40.7128, lon: -74.0060) {
-                                        latitude = 40.7128
-                                        longitude = -74.0060
-                                        city = "New York"
-                                    }
-                                }
-                            }
-                        }
-                    }
-                    
+                    headerSection
+
+                    // Form sections
+                    formSection
+
                     // Save Button
-                    GlassButton("Kaydet ve Devam Et", icon: "arrow.right") {
+                    LiquidGlassPrimaryButton(title: "Kaydet ve Devam Et", icon: "arrow.right") {
                         saveBirthData()
                     }
-                    .padding(.top, 10)
-                    
+                    .padding(.top, 8)
+
                     // Skip for now with default data
                     Button("Şimdilik atla") {
                         createDefaultUser()
                         hasCompletedOnboarding = true
                     }
-                    .foregroundColor(.gray)
-                    .font(.footnote)
-                    .padding(.bottom, 30)
+                    .foregroundColor(.white.opacity(0.4))
+                    .font(.system(size: 14, weight: .medium))
+                    .padding(.bottom, 20)
                 }
                 .padding(.horizontal, 20)
             }
         }
         .navigationBarHidden(true)
+    }
+    
+    // MARK: - Header Section
+    private var headerSection: some View {
+        VStack(spacing: 12) {
+            Text("Doğum Bilgilerin")
+                .font(.system(size: 32, weight: .bold, design: .rounded))
+                .foregroundStyle(
+                    LinearGradient(
+                        colors: [.white, .white.opacity(0.9)],
+                        startPoint: .leading,
+                        endPoint: .trailing
+                    )
+                )
+            
+            Text("Natal haritanı oluşturmak için bilgilerini girmelisin")
+                .font(.subheadline)
+                .foregroundColor(.white.opacity(0.6))
+                .multilineTextAlignment(.center)
+        }
+        .padding(.top, 20)
+    }
+    
+    // MARK: - Form Section
+    private var formSection: some View {
+        VStack(spacing: 20) {
+            // Name
+            GlassTextField(
+                title: "İsmin",
+                text: $name,
+                placeholder: "Adın",
+                icon: "person.fill"
+            )
+            
+            // Birth Date
+            GlassCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Doğum Tarihi")
+                        .font(.caption)
+                        .foregroundColor(AppColors.liquidPurple)
+                        .fontWeight(.medium)
+                    
+                    DatePicker("", selection: $birthDate, displayedComponents: .date)
+                        .datePickerStyle(.graphical)
+                        .colorScheme(.dark)
+                        .tint(AppColors.liquidPurple)
+                }
+            }
+            
+            // Birth Time
+            GlassCard {
+                VStack(alignment: .leading, spacing: 12) {
+                    Text("Doğum Saati")
+                        .font(.caption)
+                        .foregroundColor(AppColors.liquidPurple)
+                        .fontWeight(.medium)
+                    
+                    DatePicker("", selection: $birthTime, displayedComponents: .hourAndMinute)
+                        .datePickerStyle(.wheel)
+                        .colorScheme(.dark)
+                        .tint(AppColors.liquidPurple)
+                }
+            }
+            
+            // City / Location
+            GlassCard {
+                VStack(alignment: .leading, spacing: 16) {
+                    Text("Doğum Yeri")
+                        .font(.caption)
+                        .foregroundColor(AppColors.liquidPurple)
+                        .fontWeight(.medium)
+                    
+                    GlassTextField(
+                        title: "",
+                        text: $city,
+                        placeholder: "Şehir",
+                        icon: "location.fill"
+                    )
+                    
+                    // Coordinates display
+                    HStack(spacing: 20) {
+                        VStack(alignment: .leading, spacing: 4) {
+                            Text("Enlem")
+                                .font(.caption2)
+                                .foregroundColor(.white.opacity(0.4))
+                            Text(String(format: "%.4f°", latitude))
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(.white)
+                        }
+                        
+                        Spacer()
+                        
+                        VStack(alignment: .trailing, spacing: 4) {
+                            Text("Boylam")
+                                .font(.caption2)
+                                .foregroundColor(.white.opacity(0.4))
+                            Text(String(format: "%.4f°", longitude))
+                                .font(.system(size: 14, weight: .semibold))
+                                .foregroundColor(.white)
+                        }
+                    }
+                    .padding(.vertical, 8)
+                    .padding(.horizontal, 12)
+                    .background(
+                        RoundedRectangle(cornerRadius: 10)
+                            .fill(.ultraThinMaterial)
+                    )
+                    
+                    // Location presets
+                    VStack(alignment: .leading, spacing: 8) {
+                        Text("Hızlı seçim")
+                            .font(.caption2)
+                            .foregroundColor(.white.opacity(0.4))
+                        
+                        ScrollView(.horizontal, showsIndicators: false) {
+                            HStack(spacing: 10) {
+                                LocationPreset(title: "İstanbul", lat: 41.0082, lon: 28.9784) {
+                                    selectLocation(41.0082, 28.9784, "İstanbul")
+                                }
+                                LocationPreset(title: "Ankara", lat: 39.9334, lon: 32.8597) {
+                                    selectLocation(39.9334, 32.8597, "Ankara")
+                                }
+                                LocationPreset(title: "İzmir", lat: 38.4237, lon: 27.1428) {
+                                    selectLocation(38.4237, 27.1428, "İzmir")
+                                }
+                                LocationPreset(title: "London", lat: 51.5074, lon: -0.1278) {
+                                    selectLocation(51.5074, -0.1278, "London")
+                                }
+                                LocationPreset(title: "New York", lat: 40.7128, lon: -74.0060) {
+                                    selectLocation(40.7128, -74.0060, "New York")
+                                }
+                            }
+                            .padding(.vertical, 4)
+                        }
+                    }
+                }
+            }
+        }
+    }
+    
+    // MARK: - Helper Methods
+    private func selectLocation(_ lat: Double, _ lon: Double, _ cityName: String) {
+        withAnimation(.spring(response: 0.3, dampingFraction: 0.7)) {
+            latitude = lat
+            longitude = lon
+            city = cityName
+        }
     }
     
     private func saveBirthData() {
@@ -221,20 +262,40 @@ struct BirthDataInputView: View {
     }
 }
 
-struct LocationButton: View {
+// MARK: - Location Preset Component
+struct LocationPreset: View {
     let title: String
     let lat: Double
     let lon: Double
     let action: () -> Void
     
+    @State private var isPressed = false
+    
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.caption)
-                .padding(.horizontal, 12)
-                .padding(.vertical, 6)
-                .background(AppColors.glassWhite)
-                .cornerRadius(8)
+                .font(.system(size: 13, weight: .medium))
+                .foregroundColor(.white)
+                .padding(.horizontal, 14)
+                .padding(.vertical, 8)
+                .background(
+                    ZStack {
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(.ultraThinMaterial)
+                        
+                        RoundedRectangle(cornerRadius: 12)
+                            .fill(Color.white.opacity(0.05))
+                    }
+                )
+                .overlay(
+                    RoundedRectangle(cornerRadius: 12)
+                        .stroke(Color.white.opacity(0.1), lineWidth: 1)
+                )
+        }
+        .scaleEffect(isPressed ? 0.95 : 1.0)
+        .animation(.spring(response: 0.3, dampingFraction: 0.7), value: isPressed)
+        .onLongPressGesture(minimumDuration: 0) {
+            isPressed = true
         }
     }
 }

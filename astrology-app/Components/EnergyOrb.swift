@@ -78,9 +78,9 @@ struct EnergyOrb: View {
         switch planet.lowercased() {
         case "sun", "güneş": return "sun.max.fill"
         case "moon", "ay": return "moon.fill"
-        case "mercury", "merkür", "merkur": return "mercury"
-        case "venus", "venüs": return "venus.fill"
-        case "mars": return "circle.fill"
+        case "mercury", "merkür", "merkur": return "circle.fill"
+        case "venus", "venüs": return "heart.fill"
+        case "mars": return "flame.fill"
         case "jupiter", "jüpiter": return "sparkles"
         case "saturn", "satürn": return "circle.dashed"
         case "uranus", "uranüs": return "tuningfork"

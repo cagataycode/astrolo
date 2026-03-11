@@ -7,20 +7,6 @@
 
 import SwiftUI
 
-enum TabItem: String, CaseIterable {
-    case home = "Ana Sayfa"
-    case chart = "Harita"
-    case profile = "Profil"
-    
-    var icon: String {
-        switch self {
-        case .home: return "house.fill"
-        case .chart: return "star.circle.fill"
-        case .profile: return "person.fill"
-        }
-    }
-}
-
 struct LiquidGlassTabBar: View {
     @Binding var selectedTab: TabItem
     
@@ -37,28 +23,29 @@ struct LiquidGlassTabBar: View {
                 }
             }
         }
-        .padding(.horizontal, 20)
-        .padding(.vertical, 12)
+        .padding(.horizontal, 6)
+        .padding(.vertical, 10)
         .background(
-            RoundedRectangle(cornerRadius: 30)
+            // Floating capsule with glass material
+            Capsule()
                 .fill(.ultraThinMaterial)
                 .overlay(
-                    RoundedRectangle(cornerRadius: 30)
+                    Capsule()
                         .stroke(
                             LinearGradient(
                                 colors: [
-                                    AppColors.liquidPurple.opacity(0.4),
-                                    AppColors.liquidBlue.opacity(0.2)
+                                    AppColors.liquidPurple.opacity(0.3),
+                                    AppColors.liquidBlue.opacity(0.15)
                                 ],
                                 startPoint: .topLeading,
                                 endPoint: .bottomTrailing
                             ),
-                            lineWidth: 1
+                            lineWidth: 0.5
                         )
                 )
         )
-        .shadow(color: AppColors.liquidPurple.opacity(0.2), radius: 20, x: 0, y: 10)
-        .padding(.horizontal, 30)
+        .shadow(color: Color.black.opacity(0.15), radius: 15, x: 0, y: 8)
+        .padding(.horizontal, 40)
     }
 }
 
@@ -71,8 +58,27 @@ struct TabBarButton: View {
     
     var body: some View {
         Button(action: action) {
-            VStack(spacing: 6) {
+            VStack(spacing: 4) {
+                // Icon with glow effect when selected
                 ZStack {
+                    // Glow background
+                    if isSelected {
+                        Circle()
+                            .fill(
+                                RadialGradient(
+                                    colors: [
+                                        AppColors.liquidPurple.opacity(0.4),
+                                        AppColors.liquidPurple.opacity(0)
+                                    ],
+                                    center: .center,
+                                    startRadius: 0,
+                                    endRadius: 25
+                                )
+                            )
+                            .frame(width: 50, height: 50)
+                    }
+                    
+                    // Icon container
                     if isSelected {
                         Circle()
                             .fill(
@@ -82,21 +88,28 @@ struct TabBarButton: View {
                                     endPoint: .bottomTrailing
                                 )
                             )
-                            .frame(width: 44, height: 44)
-                            .shadow(color: AppColors.liquidPurple.opacity(0.4), radius: 8, x: 0, y: 4)
+                            .frame(width: 36, height: 36)
+                    } else {
+                        Circle()
+                            .fill(Color.clear)
+                            .frame(width: 36, height: 36)
                     }
                     
                     Image(systemName: tab.icon)
-                        .font(.system(size: 20, weight: .semibold))
+                        .font(.system(size: 16, weight: .semibold))
                         .foregroundColor(isSelected ? .white : .white.opacity(0.5))
-                        .scaleEffect(isSelected ? 1.1 : 1.0)
+                        .scaleEffect(isSelected ? 1.0 : 0.9)
                 }
+                .animation(.spring(response: 0.3, dampingFraction: 0.6), value: isSelected)
                 
+                // Label
                 Text(tab.rawValue)
-                    .font(.system(size: 10, weight: .medium))
+                    .font(.system(size: 9, weight: isSelected ? .semibold : .regular))
                     .foregroundColor(isSelected ? .white : .white.opacity(0.5))
             }
             .frame(maxWidth: .infinity)
+            .padding(.vertical, 4)
+            .padding(.horizontal, 8)
         }
         .buttonStyle(PlainButtonStyle())
     }
@@ -107,7 +120,7 @@ struct TabBarButton: View {
         AppColors.darkBackground.ignoresSafeArea()
         VStack {
             Spacer()
-            LiquidGlassTabBar(selectedTab: .constant(.home))
+            LiquidGlassTabBar(selectedTab: Binding.constant(TabItem.home))
         }
     }
 }

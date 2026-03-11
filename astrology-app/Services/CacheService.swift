@@ -18,10 +18,10 @@ actor CacheService {
     func getCachedTransit(for date: Date, planet: String, aspect: String, ekol: String, in context: ModelContext) -> CachedTransit? {
         let calendar = Calendar.current
         let startOfDay = calendar.startOfDay(for: date)
-        
+
         // Fetch all and filter in memory (SwiftData predicate limitation workaround)
-        var descriptor = FetchDescriptor<CachedTransit>()
-        
+        let descriptor = FetchDescriptor<CachedTransit>()
+
         do {
             let results = try context.fetch(descriptor)
             return results.first { transit in
@@ -41,10 +41,10 @@ actor CacheService {
         let planet = transit.planet
         let aspect = transit.aspect
         let ekol = transit.ekol
-        
+
         // Fetch all and filter in memory
-        var descriptor = FetchDescriptor<CachedTransit>()
-        
+        let descriptor = FetchDescriptor<CachedTransit>()
+
         do {
             let oldCache = try context.fetch(descriptor).filter { t in
                 t.planet == planet && t.aspect == aspect && t.ekol == ekol
@@ -55,9 +55,9 @@ actor CacheService {
         } catch {
             print("Cache cleanup error: \(error)")
         }
-        
+
         context.insert(transit)
-        
+
         do {
             try context.save()
         } catch {
@@ -67,9 +67,9 @@ actor CacheService {
     
     func clearExpiredCache(in context: ModelContext) {
         let now = Date()
-        
-        var descriptor = FetchDescriptor<CachedTransit>()
-        
+
+        let descriptor = FetchDescriptor<CachedTransit>()
+
         do {
             let expired = try context.fetch(descriptor).filter { $0.expiresAt <= now }
             for item in expired {

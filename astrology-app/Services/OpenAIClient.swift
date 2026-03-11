@@ -15,7 +15,7 @@ class OpenAIClient: ObservableObject {
     @Published var isLoading = false
     @Published var error: String?
     
-    private let baseURL = "https://api.openai.com/v1/chat/completions"
+    private let baseURL = "https://api.openai.com/v1/responses"
     private let model = "gpt-4o-mini"
     private let maxRetries = 3
     private let timeout: TimeInterval = 30.0
@@ -90,7 +90,7 @@ class OpenAIClient: ObservableObject {
     
     private func fetchInterpretation(systemPrompt: String, userPrompt: String) async -> String? {
         guard let apiKey = apiKey, !apiKey.isEmpty else {
-            error = "API anahtarı yapılandırılmamış"
+            error = "API key not configured"
             return nil
         }
         
@@ -103,13 +103,12 @@ class OpenAIClient: ObservableObject {
         request.addValue("application/json", forHTTPHeaderField: "Content-Type")
         request.timeoutInterval = timeout
         
+        // Using Responses API format
         let body: [String: Any] = [
             "model": model,
-            "messages": [
-                ["role": "system", "content": systemPrompt],
-                ["role": "user", "content": userPrompt]
-            ],
-            "max_tokens": 500,
+            "instructions": systemPrompt,
+            "input": userPrompt,
+            "max_output_tokens": 500,
             "temperature": 0.7
         ]
         
@@ -131,52 +130,62 @@ class OpenAIClient: ObservableObject {
                 case 200:
                     let result = try JSONDecoder().decode(OpenAIResponse.self, from: data)
                     isLoading = false
-                    return result.choices.first?.message.content
+                    // Get text from output
+                    if let firstOutput = result.output.first,
+                       let textContent = firstOutput.content.first as? [String: Any],
+                       let text = textContent["text"] as? String {
+                        return text
+                    }
+                    return nil
                     
                 case 401:
-                    error = "API anahtarı geçersiz"
+                    error = "Invalid API key"
                     isLoading = false
                     return nil
                     
                 case 429:
-                    lastError = "API hız sınırı aşıldı, yeniden deneniyor..."
+                    lastError = "API rate limit exceeded, retrying..."
                     do {
                         try await Task.sleep(nanoseconds: UInt64(pow(2.0, Double(attempt))) * 1_000_000_000)
                     } catch {
-                        self.error = "İstek iptal edildi"
+                        self.error = "Request cancelled"
                         self.isLoading = false
                         return nil
                     }
                     continue
                     
                 case 500...599:
-                    lastError = "Sunucu hatası (\(httpResponse.statusCode)), yeniden deneniyor..."
+                    lastError = "Server error (\(httpResponse.statusCode)), retrying..."
                     do {
                         try await Task.sleep(nanoseconds: UInt64(pow(2.0, Double(attempt))) * 1_000_000_000)
                     } catch {
-                        self.error = "İstek iptal edildi"
+                        self.error = "Request cancelled"
                         self.isLoading = false
                         return nil
                     }
                     continue
                     
                 default:
-                    lastError = "API hatası: \(httpResponse.statusCode)"
+                    // Print response for debugging
+                    if let responseString = String(data: data, encoding: .utf8) {
+                        print("API Response: \(responseString)")
+                    }
+                    lastError = "API error: \(httpResponse.statusCode)"
                     continue
                 }
                 
             } catch let urlError as URLError {
                 switch urlError.code {
                 case .timedOut:
-                    lastError = "İstek zaman aşımına uğradı, yeniden deneniyor..."
+                    lastError = "Request timed out, retrying..."
                 case .notConnectedToInternet:
-                    error = "İnternet bağlantısı yok"
+                    error = "No internet connection"
                     isLoading = false
                     return nil
                 case .networkConnectionLost:
-                    lastError = "Bağlantı kesildi, yeniden deneniyor..."
+                    lastError = "Connection lost, retrying..."
                 default:
-                    lastError = "Ağ hatası: \(urlError.localizedDescription)"
+                    lastError = "Network error: \(urlError.localizedDescription)"
                 }
                 
                 // Wait before retry with exponential backoff
@@ -185,19 +194,19 @@ class OpenAIClient: ObservableObject {
                         try await Task.sleep(nanoseconds: UInt64(pow(2.0, Double(attempt))) * 1_000_000_000)
                     } catch {
                         // Task was cancelled, exit early
-                        self.error = "İstek iptal edildi"
+                        self.error = "Request cancelled"
                         self.isLoading = false
                         return nil
                     }
                 }
                 
             } catch {
-                lastError = "İstek başarısız: \(error.localizedDescription)"
+                lastError = "Request failed: \(error.localizedDescription)"
             }
         }
         
         // All retries failed
-        error = lastError ?? "Bilinmeyen hata"
+        error = lastError ?? "Unknown error"
         isLoading = false
         return nil
     }
@@ -212,14 +221,35 @@ struct TransitInfo {
     let date: Date
 }
 
+// Responses API response model
 struct OpenAIResponse: Codable {
-    let choices: [Choice]
+    let id: String
+    let object: String
+    let created: Int
+    let model: String
+    let output: [OutputItem]
+    let usage: Usage?
     
-    struct Choice: Codable {
-        let message: Message
+    struct OutputItem: Codable {
+        let id: String
+        let type: String
+        let content: [ContentItem]
     }
     
-    struct Message: Codable {
-        let content: String
+    struct ContentItem: Codable {
+        let type: String
+        let text: String?
+    }
+    
+    struct Usage: Codable {
+        let inputTokens: Int
+        let outputTokens: Int
+        let totalTokens: Int
+        
+        enum CodingKeys: String, CodingKey {
+            case inputTokens = "input_tokens"
+            case outputTokens = "output_tokens"
+            case totalTokens = "total_tokens"
+        }
     }
 }
