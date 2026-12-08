@@ -88,7 +88,7 @@ astrology-app/
 ### Prerequisites
 - macOS with Xcode 26.0+
 - iOS 26+ Simulator or device
-- OpenAI API key (set in `OpenAIClient.swift`)
+- OpenAI API key (set as the `OPENAI_API_KEY` environment variable, see [OpenAI](#openai))
 
 ### Build & Run
 
@@ -195,11 +195,9 @@ The app uses OpenAI for transit interpretations:
 **Western Astrology**: Focuses on traditional predictive astrology
 **Evolutionary Astrology**: Based on Jeffrey Wolf Green's Pluto paradigm
 
-Set your API key in `OpenAIClient.swift`:
+The app reads the key from the `OPENAI_API_KEY` environment variable. In Xcode, open **Product → Scheme → Edit Scheme… → Run → Arguments → Environment Variables** and add it there.
 
-```swift
-private let apiKey = "your-openai-api-key"
-```
+Keep the scheme **unshared** (Product → Scheme → Manage Schemes…, "Shared" unchecked). Unshared schemes live in `xcuserdata/`, which `.gitignore` excludes, so the key never gets committed. Never put the key in source files or in a shared scheme.
 
 ### SwissEphemeris
 
